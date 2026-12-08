@@ -1,0 +1,292 @@
+\documentclass[manuscript,screen,review]{acmart}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{latexsym}
+\usepackage{mathrsfs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{subfigure}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage[boxed,ruled,lined]{algorithm2e}
+\usepackage{algorithmic}
+\usepackage{comment}
+\usepackage{balance}
+\usepackage{bm}
+\usepackage{natbib}
+\usepackage{soul}
+\usepackage{graphicx}
+\newtheorem{remark}{Remark}
+\settopmatter{printacmref=false}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\usepackage{color}
+\title{Summary of Revisions and Response to Reviews}
+
+
+\newcommand{\re}[1]{{\color{blue} revision: ``#1''}}
+\newcommand{\todo}[1]{\textcolor{green}{[TODO:#1]}}
+
+
+\begin{document}
+
+\maketitle
+
+Dear TOIS editors and reviewers,
+
+Many thanks for giving us the opportunity to submit a revised draft of the manuscript. The whole paper was carefully revised according to the comments from the editors and reviewers. 
+Details can be found in the following responses. The corresponding changes are highlighted in blue in the resubmitted version of the manuscript.
+
+
+%\section*{Reply to Reviewer(s)' Comments:}
+
+% We sincerely thank the reviewers for their insightful feedback and suggestions for improving the manuscript. 
+% Next, we present our changes corresponding to the comments by the reviewers. 
+% We have also highlighted the revisions in the manuscript by marking them in blue on the revised manuscript.
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from Reviewer $\#$1:}
+We thank the reviewer for the insightful feedback and suggestions! We have taken all these comments into account and addressed the responses as follows.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 1:} 
+\textit{(i) Why were TIGER and GenRet selected in Table 4 but missing from Tables 2 and 3? (ii) The R@5 metrics (0.0153 and 0.0268) seem too low for practical application.  (iii) Whether restricting Table 4 to these baselines may omit potentially stronger competing methods.}
+
+\textbf{Response:} 
+Thank you for this important question. 
+We clarify that the difference in baselines between Tables 2–3 and Table 4 arises from a distinction in evaluation protocols, which also reflects differences in modeling paradigms.
+
+
+First, regarding why TIGER and GenRet appear in Table 4 but not in Tables 2–3.
+Most existing unified S\&R methods follow a candidate-based reranking protocol, where each test instance is evaluated over a small candidate set (e.g., 1 positive + 99 negatives)~\cite{yao2021user,shi2024unisar}. 
+This is the standard setting adopted in prior unified S\&R work and reflects common two-stage industrial systems. 
+Accordingly, Tables 2–3 report reranking performance and include representative unified and classical baselines under this protocol.
+In contrast, many recent generative baselines, such as BSR, TIGER and GenRet, are designed as full-ranking generative retrieval models. 
+They retrieve or generate items directly from the entire item corpus and are therefore naturally evaluated under a full-ranking protocol. 
+Table 4 reports results under this setting to enable fair comparison with these methods in their native evaluation regime.
+
+Importantly, these two protocols are not equally transferable across method families.
+Most reranking-style unified S\&R baselines in Tables 2–3 are not designed for full-ranking; evaluating them in a full-ranking setting would require adding an explicit retrieval stage (e.g., ANN-based nearest-neighbor retrieval, item indexing, or a retrieve-then-rerank pipeline)~\cite{johnson2019billion}.
+Such additions introduce extra design choices and system-level factors beyond the original methods, and would therefore confound a clean and fair comparison in Table 4.
+By contrast, full-ranking generative models can be evaluated under the same reranking protocol by restricting their decoding space to the given candidate set (e.g., via constrained generation), which enables a controlled comparison without altering the core model.
+To further ensure comparability, we additionally evaluate the generative baselines (TIGER, GenRet) under the same reranking protocol used in Tables 2–3 by applying constrained generation over the 100-item candidate set. 
+The results show that GenSR still consistently outperforms these baselines under identical evaluation conditions.
+
+Second, regarding the relatively low R@5 values in Table 4, this is expected in full-ranking over a very large item space~\cite{rajput2023recommender, kang2018self, he2020lightgcn, wang2024learnable}. 
+Retrieving the exact ground-truth item from tens of thousands (or more) candidates is substantially more difficult than selecting it from a small candidate pool, and absolute recall values are therefore much smaller than in reranking.
+
+Third, regarding the concern that potentially stronger baselines may have been omitted.
+To further address the concern, we additionally include more recent generative full-ranking methods (LETTER~\cite{wang2024learnable} and DDRO~\cite{mekonnen2025lightweight}) in the full-ranking evaluation and also the re-ranking evaluation setting through constrained generation.
+The newly added results show that GenSR consistently remains competitive or superior under identical evaluation conditions across different baselines.
+
+\textbf{Summary of Revision:}
+In the revised paper, we (1) added additional comparisons by evaluating TIGER and GenRet under the reranking protocol via constrained generation in Section 6.2; (2) included more recent baselines (LETTER and DDRO) in both full-ranking and re-ranking evaluation to further strengthen the comparison in Section 6.2 and Section 6.3.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 2:} 
+\textit{(i) Why the generative paradigm can be considered to separate the parameter space when the parameters of FLAN-T5 are shared and prompts only modify the input? 
+(ii) Whether the low-dimensional projection shown in Fig.~3(c) is sufficient to support the claim of parameter space separation.}
+
+\textbf{Response:}
+Thank you for this important question. We fully agree that the parameters of FLAN-T5 are shared across tasks, and we would like to clarify that our claim is not that the model's weights are physically partitioned into disjoint parameter blocks. 
+Instead, when we refer to ``subspaces,'' we mean task-conditioned optimization subspaces in the parameter-update space. 
+Under different prompts, S\&R induce different dominant low-dimensional update subspaces in the shared parameters. 
+This means that the two tasks mainly update the model within different regions of the parameter-update space rather than competing along the same update directions, which helps reduce task interference.
+
+This mechanism differs from the classical \emph{shared encoder + task-specific heads} paradigm. 
+In that setting, task differences are introduced only at the final mapping layer, while the shared encoder still receives mixed and potentially conflicting gradients. 
+In contrast, prompt conditioning affects the entire forward and backward computation of the model, thereby influencing the global optimization trajectory without introducing manually designed task-specific heads. 
+Our existing gradient conflict analysis already shows that prompt conditioning leads to different gradient behaviors across multiple layers and modules rather than only at the output projection.
+
+Regarding the evidence for parameter-space separation: 
+We agree that the visualization in Fig.~3(c) is primarily illustrative and should not be considered conclusive evidence. 
+Our main quantitative support comes from the mutual information estimation and gradient conflict analysis reported in the paper. 
+To further strengthen the claim and directly address the reviewer’s concern, we add a new parameter-update subspace analysis (Section 6.4.2) that measures the similarity between S\&R update subspaces using principal-angle analysis.
+
+
+\textbf{Summary of Revision:}
+In the revised paper, we (1) clarified that the term ``subspaces'' refers to task-conditioned optimization subspaces in the parameter-update space rather than disjoint parameter tensors in Section 1, and (2) added a new parameter-update subspace analysis based on principal angles to provide more direct evidence for task-conditioned optimization directions in Section 6.4.2.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 3:} 
+\textit{Is gradient conflict an inevitable issue for all discriminative methods, or just demonstrated in UniSAR?}
+
+\textbf{Response:}
+Gradient conflict is a well-known challenge in discriminative multi-task learning when tasks share parameters but have different objectives. It is therefore not unique to UniSAR, though it may not occur in every model. Unified S\&R is particularly prone to this issue because search emphasizes query–item relevance under the current intent, while recommendation focuses on long-term user preferences, which can produce competing gradients in shared representations. In the original submission, UniSAR was used as a representative discriminative unified S\&R baseline. To verify that the observation is not model-specific, we extend the gradient-conflict analysis to additional baselines (USER) by measuring the cosine similarity between gradients from the S\&R losses on shared parameters.
+
+\textbf{Summary of Revision:}
+We extended the gradient-conflict analysis to additional discriminative unified S\&R baselines (USER) by measuring gradient cosine similarity between search and recommendation objectives in Section 6.5.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 4:} 
+\textit{Whether the observed performance gains mainly come from the generative paradigm or from the dual-view module? In Section 6.6, removing the dual-view module leads to a large performance drop (e.g., NDCG@5 = 0.34 on KuaiSAR), which is lower than SESRec and UniSAR in Table 2. Does this imply that the generative paradigm alone may not provide improvement and could even underperform existing discriminative methods?}
+
+\textbf{Response:}
+Thank you for this observation. The purpose of the ``w/o Dual-View'' variant is to evaluate the contribution of the dual-view information by removing one of the two task-critical signals. In unified S\&R, search primarily relies on semantic signals while recommendation relies on collaborative signals. When the dual-view inputs are removed, the model is forced to operate with incomplete task information. The resulting performance drop therefore reflects the loss of essential task signals rather than a limitation of the generative training paradigm itself.
+
+Importantly, the case highlighted by the reviewer occurs only in the recommendation task on KuaiSAR. On the other datasets and tasks, the ``w/o Dual-View'' variant still performs competitively against discriminative baselines, indicating that this observation does not generalize across datasets and tasks.
+
+More broadly, the improvements of GenSR do not come from a single component. The generative paradigm mainly provides a unified modeling and optimization framework for S\&R, while the final effectiveness also depends on the availability of task-relevant signals and learning objectives. As shown in Section 6.6, dual-view representation learning, S\&R history soft filtering, and contrastive learning all contribute to the final performance. The overall gains therefore result from the combined design of generative training and task-relevant representations rather than from the generative paradigm alone.
+
+\textbf{Summary of Revision:}
+We revised Section 6.6 to clarify the interpretation of the ``w/o Dual-View'' ablation and emphasized that the improvements of GenSR arise from the combined contributions of generative training, dual-view representations, S\&R history soft filtering, and contrastive learning.
+
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 5:} 
+\textit{The paper claims that generative approaches reduce the overhead of manual architecture design. However, manual design is common in deep learning, and generative methods also require prompt design and instruction tuning. Does this claim exaggerate the severity of manual architecture design overhead?}
+
+\textbf{Response:}
+Thank you for this insightful comment. We agree that our wording in the paper may have overstated this point and should be more precise. Our intention was not to claim that generative approaches eliminate manual design, but rather that they reduce the need for task-specific architectural branching commonly required in discriminative unified S\&R systems.
+
+In GenSR, the backbone is a single generative model and both tasks are handled through constrained generation with a shared architecture. The prompt we use is a simple and fixed template that indicates the task (S\&R) and provides slots for the same set of input features. We do not rely on extensive prompt search or complex hand-crafted instructions.
+
+By contrast, discriminative unified S\&R approaches often require additional architectural components, such as task-specific heads, intermediate modules for different interaction types, or carefully tuned task-balancing losses.
+
+\textbf{Summary of Revision:}
+We revised the introduction to more carefully explain how the generative paradigm reduces manual architectural design in unified S\&R systems, and adopted more precise and conservative wording to avoid overstating this advantage.
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from Reviewer $\#$2:}
+We thank the reviewer for the insightful feedback and suggestions! We have taken all these comments into account and listed the responses as follows.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 1:} 
+\textit{Only two datasets (Amazon-Kindle and KuaiSAR) are used. Additional real-world domains (e.g., other recommendation datasets or public search data) are needed to confirm cross-domain robustness.}
+
+\textbf{Response:}
+Thank you for this suggestion. We agree that evaluation on additional domains would further strengthen the evidence for robustness. In our setting, the model requires datasets that contain both search and recommendation behaviors within a unified user history. At the time of submission, to the best of our knowledge, only two publicly available benchmarks (Amazon-Kindle and KuaiSAR) satisfied this requirement.
+
+Since then, a new public dataset, Qilin~\cite{chen2025qilin}, has become available that also contains unified S\&R interactions. In the revised manuscript, we include additional experiments on Qilin and report the same evaluation protocol and metrics as used in the current paper.
+
+\textbf{Summary of Revision:}
+We extended the experimental evaluation by including results on the newly released Qilin dataset and reported the same evaluation protocol and metrics to further examine cross-domain robustness in Section 6.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 2:} 
+\textit{Several Joint S\&R baselines present in Table 2 (Recommendation) are missing in Table 3 (Search).}
+
+\textbf{Response:}
+Thank you for pointing this out. The baselines that appear in Table 2 but not in Table 3 are primarily search-enhanced recommendation methods. These methods incorporate search-side signals (e.g., user queries) to improve recommendation performance, but they are not designed to perform the search task itself, namely query–item ranking. As a result, they do not have a direct or faithful adaptation for the search evaluation setting used in our unified S\&R framework.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 3:} 
+\textit{Figures 4, 5, and 6 are disproportionately large. Suggest reducing them to ~60–70\% size or using a double-column layout.}
+
+\textbf{Response:}
+Thank you for the suggestion. In the revised manuscript, we resized Figures 4–6 to improve readability.
+
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from Reviewer $\#$3:}
+We thank the reviewer for the insightful feedback and suggestions! We have taken all these comments into account and listed the responses as follows.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 1:} 
+\textit{The problem setting is not clearly specified. The title, abstract, and introduction suggest a joint ad hoc search and recommendation scenario (with different corpora), while the paper actually studies joint product search and recommendation over the same item space. This distinction should be clarified earlier to avoid misleading readers.}
+
+\textbf{Response:}
+Thank you for this suggestion. Our work focuses on joint product search and recommendation over the same item space, where both tasks operate on a shared catalog and the model leverages a unified user history containing both S\&R behaviors.
+We agree that certain phrases in the current manuscript, such as ``search engines enable users to seek information actively,'' may unintentionally evoke the broader ad hoc search setting common in IR. 
+
+\textbf{Summary of Revision:}
+To avoid this ambiguity, we clarified earlier in the abstract and introduction that the search task refers to personalized product search over the same item corpus used for recommendation, and we revised the terminology to avoid generic expressions such as ``search engines.''
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 2:} 
+\textit{Sentences seem misaligned. $E^{sem}_u$ is described as a matrix but derived from a tokenizer (implying a list of lists). It seems $E^{sem}_u$ is derived by encoding rather than tokenizing.}
+
+\textbf{Response:}
+Thank you for pointing this out. This is indeed a wording issue. In our implementation, $E^{\mathrm{sem}}_u$ is not the raw tokenized sequences (i.e., token IDs). Instead, item text is first tokenized, mapped to token embeddings through the PLM embedding layer, and then encoded by a Transformer encoder to obtain contextualized semantic representations. As a result, $E^{\mathrm{sem}}_u$ corresponds to a fixed-dimensional embedding matrix rather than the tokenizer output itself.
+
+\textbf{Summary of Revision:}
+In Section 5.1.1, We revised the corresponding description to replace ``derived by tokenizing'' with ``encoded from tokenized item text into contextualized embeddings'' and clarified the representation of $E^{\mathrm{sem}}_u$ to avoid ambiguity.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 3:} 
+\textit{The soft filtering is not explained clearly due to notation issues. The notation of $a_j$ vs.\ $a_{jc}$ is confusing, the meaning of $W_V$ is unclear, and it is not obvious whether the method is scalable when applied to large numbers of users and items. The paper should also clarify earlier that the approach operates in a reranking setting.}
+
+\textbf{Response:}
+Thank you for this detailed feedback. We agree that the current presentation of the soft filtering module can be improved in terms of clarity.
+
+First, we revised and unified the notation to make the candidate-conditioning explicit. In particular, ambiguous terms such as $a_j$ have been replaced with $a_{jc}$ (or an equivalent conditional form) to consistently indicate the interaction between user history elements and candidate items.
+
+Second, we clarified the meaning of $W_V$. This matrix corresponds to the \emph{value projection matrix} in the standard attention formulation (the $V$ in the $Q$–$K$–$V$ mechanism). We explicitly state its role and dimensionality in the text to avoid ambiguity. Importantly, $W_V$ is a shared model parameter rather than a user-specific matrix.
+
+Third, regarding scalability, the proposed soft filtering operates in a \emph{reranking} setting rather than over the entire item corpus. This evaluation protocol (1 positive + 99 negatives per instance) follows the standard experimental setting adopted in prior unified S\&R studies. Under this setting, the model only processes a small candidate set for each instance, which keeps the computational cost practical. We also added a brief discussion of the computational complexity of the soft filtering module to further clarify its efficiency.
+
+\textbf{Summary of Revision:}
+We revised Section 5.1.2 to (i) unify the notation and make the candidate-conditioning explicit, (ii) clarify the role and dimensionality of $W_V$, and (iii) explicitly state earlier that the module operates in a reranking setting following the standard unified S\&R evaluation protocol, along with a brief complexity discussion to clarify its efficiency.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 4:} 
+\textit{Section 5.2.1 is difficult to follow. It is unclear whether $C_u$ and $S_u$ refer to filtered or original histories, the role of the soft filtering step is therefore ambiguous, and the explanation of the placeholder token \texttt{<PH>} is confusing. In addition, the description suggesting that the prompt consists of five tokens is unclear.}
+
+\textbf{Response:}
+Thank you for these helpful suggestions. 
+
+First, $C_u$ and $S_u$ in Section 5.2.1 correspond to the filtered history representations produced by the soft filtering module. 
+The purpose of soft filtering is to produce candidate-conditioned history representations with respect to the current candidate item, allowing the prompt to emphasize the most relevant parts of the user history rather than using the entire unfiltered sequence.
+
+Second, regarding \texttt{<PH>}, we agree that the current description is unclear. The symbol \texttt{<PH>} simply denotes a placeholder position in the prompt template where continuous feature embeddings are inserted. These include the filtered history representations ($C_u$, $S_u$) and the candidate item embeddings. We will revise the text to explicitly state which embeddings are injected at each placeholder position.
+
+Finally, the prompt does not consist of five tokens. The ``five'' refers to five segments in the prompt template, each of which contains multiple language tokens. We revised the wording to avoid this confusion.
+
+\textbf{Summary of Revision:}
+We revised Section 5.2.1 to (i) explicitly indicate that $C_u$ and $S_u$ denote filtered history representations, (ii) clarify the role of placeholder tokens and the feature embeddings injected into the prompt, and (iii) correct the wording describing the prompt structure.
+
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 5:} 
+\textit{The explanation in Lines 691–702 is not sufficiently supported by experimental evidence. The reported improvement is only +0.18 in R@5 over the runner-up and the overall performance is already close to 1, suggesting that the task may be nearly solved. The explanation attributing this to semantic matching is not convincing, since other models also encode semantic signals.}
+
+\textbf{Response:}
+Thank you for raising this important concern. We agree that the explanation in Lines 691–702 in the original manuscript was not sufficiently supported and may have appeared speculative. In the revision, we clarified both the dataset characteristics and the modeling differences that help explain the observed results.
+
+First, we acknowledge that the Amazon Search dataset contains synthetic queries derived from item metadata and categories. As a result, queries often exhibit strong lexical and semantic alignment with item descriptions, making the search task relatively straightforward. This property is also reflected in the near-saturated performance across models. 
+
+
+Second, while several baseline methods also incorporate semantic representations, their modeling mechanisms differ from GenSR. Search-only methods primarily focus on query–item semantic similarity but do not leverage collaborative signals from user interaction history. In contrast, most unified search-and-recommendation approaches rely mainly on ID-based behavioral representations and do not explicitly model textual semantic information from item content. 
+GenSR integrates both aspects within a unified generative framework by jointly modeling the semantic view of user history, query semantics, and candidate items, enabling the model to better infer user intent when strong semantic alignment exists.
+
+Third, to address the concern that the results might be influenced by the synthetic nature of the Amazon queries, we further include additional experiments on the Qilin dataset with real user search queries, where queries are not derived from item metadata~\cite{chen2025qilin}. 
+On this dataset, the task becomes more challenging and overall performance is less saturated, yet GenSR still consistently outperforms the baselines. 
+These results provide complementary evidence that the effectiveness of GenSR is not solely dependent on the synthetic query construction.
+
+\textbf{Summary of Revision:} We revised Section 6.2 to (1) explicitly acknowledge the synthetic query construction and its effect on task difficulty, (2) clarify the modeling differences between GenSR and prior search-only or unified S\&R methods, and (3) include additional experimental results on a dataset with real user queries to provide further empirical support.
+
+\vspace*{1\baselineskip}
+\textbf{Comment 6:} 
+\textit{The items in Section 6 are evaluation facets rather than true research questions and should not be labeled as RQs.}
+
+\textbf{Response:}
+Thank you for the suggestion. We have revised Section 6 by removing the ``RQ'' terminology and presenting these items as evaluation aspects to better reflect their role in structuring the experimental analysis.
+
+\vspace*{1\baselineskip}
+\textbf{We hope these Responses can address your concerns!}
+{
+\bibliographystyle{ACM-Reference-Format}
+\balance
+\bibliography{bibfile}
+}
+
+\end{document}

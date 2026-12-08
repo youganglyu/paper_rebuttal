@@ -1,0 +1,21 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+% In this work, we have introduced GenSR, a novel generative paradigm designed to unify search and recommendation tasks, which leverages task-specific prompts to partition the model’s parameter space into subspaces, thereby enhancing mutual information.
+% To construct effective subspaces for each task, GenSR first prepares informative representations for each subspace through dual representation learning and then optimizes both subspaces in one unified model.
+% Comprehensive experiments on two public datasets have validated GenSR’s effectiveness, showing consistent improvements over state-of-the-art methods across S\&R tasks.
+In this work, we have introduced GenSR, a novel generative paradigm that unifies search and recommendation by leveraging task-specific prompts to partition the model’s parameter space into specialized subspaces. 
+This subspace partitioning framework encourages each task to learn distinct yet complementary representations, thereby enhancing mutual information and reducing gradient conflict within a unified model.
+To enable effective subspace modeling, GenSR first constructs dual-view user representations that capture both collaborative and semantic signals across S\&R behaviors. 
+These signals are aligned through contrastive learning and are fused with prompt-guided generation, allowing the model to adaptively generate task-specific outputs based on a unified interaction history. 
+Unlike previous discriminative methods that rely heavily on manual architecture design or rigid parameter sharing, GenSR offers a more flexible and expressive alternative grounded in information-theoretic principles.
+
+Extensive experiments on two public datasets, Amazon and KuaiSAR, demonstrate the effectiveness of our approach. 
+GenSR consistently outperforms strong discriminative and generative baselines on both search and recommendation tasks. 
+In addition to superior ranking performance, our analysis shows that GenSR achieves higher estimated mutual information and better gradient alignment, confirming that the proposed method improves the model representation capability and mitigate gradient conflict between two tasks.
+
+% limitations and future work
+While our framework is grounded in an information-theoretical analysis and employs task-specific subspaces to increase mutual information, there is potential to further optimize these subspaces from an optimization perspective. 
+In future work, we aim to explore advanced optimization techniques to improve the alignment and mutual information between these task-specific subspaces.
+
+

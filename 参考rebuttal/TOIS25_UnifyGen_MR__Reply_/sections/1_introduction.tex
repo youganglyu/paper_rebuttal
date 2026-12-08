@@ -1,0 +1,103 @@
+\section{Introduction}
+\label{sec:introduction}
+
+% Paragraph 1: (Motivate the goal)
+Recommender systems and search engines have become indispensable components of modern online service platforms, including e-commerce websites and social media networks~\cite{zhang2024towards,wu2024generative}.
+Usually, search and recommendation (S\&R) tasks are trained on separate models~\cite{bhattacharya2024joint}. 
+Recently, advances in information retrieval show that
+% However, 
+unifying these two tasks within a shared model offers significant advantages~\cite{yao2021user,si2023search}: 
+First, joint modeling of user behaviors across both S\&R provides a more comprehensive understanding of user preferences. 
+Second, leveraging interactions from both task domains enriches item-side interactions, enhancing the understanding and delivery of items. 
+% Therefore, it is promising to develop a unified model for S\&R.
+
+\begin{figure}[t]  
+\setlength{\abovecaptionskip}{0cm}
+\setlength{\belowcaptionskip}{-0.4cm}
+    \centering    
+    \includegraphics[width=\linewidth]{images/intro_update.pdf}
+    \caption{(a) and (b) illustrate the discriminative and generative paradigms for unifying S\&R, respectively, highlighting their differences in parameter space. While the discriminative paradigm results in low mutual information by optimizing S\&R tasks within a shared parameter space, the generative paradigm enhances mutual information by partitioning the space into distinct subspaces through instructions.}
+    \label{fig:intro}
+\end{figure}
+
+% Paragraph 2: (Existing Work)
+Existing efforts to unify S\&R mostly follow a discriminative paradigm, which utilizes shared encoders to process input features (\eg user interaction history) and task-specific heads to predict whether a user will click on an item in S\&R tasks, as illustrated in Figure~\ref{fig:intro}(a)~\cite{shi2024unisar,xie2024unifiedssr}. 
+However, such paradigm has two drawbacks:
+1) \textbf{Gradient conflict:}
+The differing optimization objectives of S\&R, where search primarily focuses on modeling query-item relevance based on the current query context, while recommendation emphasizes capturing user preferences by analyzing user’s historical interactions, lead to gradient conflicts in the shared encoder~\cite{shi2023recon,he2024multibalance}.
+This often results in negative cosine similarity between the task gradients and interferes with effective model optimization~\cite{yu2020gradient} (see empirical evidence in Section~\ref{sec:gradient}).
+2) \textbf{Manual architecture design overhead:} 
+The design of task-specific heads requires substantial manual effort, increasing system complexity and reducing scalability and extensibility~\cite{rahimian2023dynashare,xie2024unifiedssr}.
+
+
+% The differing optimization objectives of S\&R, where search emphasizes local attention on query-item semantics and recommendation relies on distributed attention across the user’s behavioral history, lead to gradient conflicts in the shared encoder~\cite{shi2023recon,he2024multibalance}.
+% Determining the extent of parameter sharing in the encoder and 
+% The optimization of shared parameters may introduce gradient conflict, thereby limiting the model’s performance~\cite{shi2023recon,he2024multibalance}.
+
+Inspired by information theory, we argue that these drawbacks potentially both stem from the same underlying issue --- low mutual information between the model's input features and task-specific output during optimization.
+This low mutual information arises from constraining both tasks within a shared parameter space in the shared encoder, as depicted in the parameter space analysis in Figure~\ref{fig:intro}(a).
+This constraint limits the representation capability of the shared encoder, resulting in gradient conflict.
+Consequently, it necessitates manual designs of task-specific heads to compensate the potential performance degradation caused by gradient conflicts.
+
+To address the above limitations, we aim to increase the mutual information between the model’s input features and the task-specific outputs. 
+Partitioning the parameter space into distinct subspaces has proven to be effective for enhancing mutual information, particularly when addressing diverse tasks~\cite{ueda2020latent}.
+It reduces task interference and enables the model to learn task-specific predictions through different task optimization subspaces.
+To naturally achieve such partitioning, we design a generative paradigm that leverages instruction tuning in pre-trained generative models.
+Instruction tuning partitions the parameter space by introducing distinct prompts for each task, effectively tailoring a unique optimization subspace for S\&R as illustrated in Figure~\ref{fig:intro}(b).
+
+
+To this end, we propose a novel \uline{\textbf{Gen}}erative paradigm for unifying \uline{\textbf{S}}earch and \uline{\textbf{R}}ecommendation, abbreviated as GenSR, which leverages task-specific prompts to partition the model’s parameter space into subspaces, thereby enhancing mutual information (see detailed analysis in \S\ref{sec:theoretical}).
+To construct effective subspaces for each task, GenSR first prepares informative representations for each subspace and then optimizes both subspaces in one unified model.
+Specifically, GenSR consists of two main modules: 
+\begin{enumerate*}[label=(\arabic*)]
+\item \emph{Dual representation learning}:
+GenSR independently models historical dual representations that encompass sufficient information for both S\&R tasks.
+Specifically, we simultaneously learn item representations from both \ac{CF} view and semantic view.
+Meanwhile, to capture user preference from extensive S\&R historical interactions, a soft-filtering strategy is designed to prioritize the most relevant representations.
+\item \emph{S\&R task unifying}: 
+GenSR integrates previously learned representation with task-specific prompts and feeds them into a shared generative model to perform both tasks.
+Specifically, it employs contrastive learning to align the CF and semantic representations for the same users and uses instruction tuning to effectively generate task-specific outputs.
+\end{enumerate*}
+To ensure reproducibility, we release our code and data.\footnote{\url{https://github.com/Polaris-JZ/GenSR}.}
+
+
+
+% this approach naturally elevates the mutual information between the model and both S\&R tasks: each prompt “instructs” the model to encode and generate task-relevant outputs, unifying S\&R without forcing them into a one-size-fits-all encoder.
+
+% Instruction tuning offers an effective method to achieve this, as it inherently creates task-specific subspaces by introducing distinct prompt parameters that condition the model to optimize each task within its respective subspace. 
+% Building on this, developing a generative paradigm that incorporates prompt-based training on pre-trained generative models presents a promising solution to naturally address the low mutual information associated with the discriminative paradigm, as illustrated in Figure~\ref{fig:intro}(b).
+% Theoretically, GenSR increases mutual information by partitioning the model’s latent space into subspaces for different tasks through task-specific prompts, thereby enhancing its representation capability (see \S\ref{sec:theoretical}).
+% To learn effective representations in each subspace for S\&R and unify them within a single model,
+% Based on these modules, we can unify S\&R tasks in a generative manner and boost the performance for both tasks.
+%as recommendation relies more on \acf{CF} derived from historical interactions~\cite{zhao2023popularity}, while search depends heavily on semantic matching between queries and items~\cite{zhou2022ultron},
+% To capture user preference from extensive S\&R interaction histories, we propose S\&R History Soft-filtering, which prioritizes the most relevant information by assigning importance scores to items in the interaction history relative to potential candidate items.
+% We conduct comprehensive experiments on two public datasets, such as S\&R performance analysis, mutual information estimation, optimization space visualization, and ablation study of different views, to validate GenSR’s effectiveness and efficiency compared to other baselines across both S\&R tasks.
+\smallskip
+\noindent In summary, our main contributions are as follows:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+\item We propose GenSR, a generative paradigm designed to unify S\&R tasks through dual representation learning and S\&R task unifying.
+\item We introduce a novel perspective for comparing discriminative and generative paradigms based on mutual information.
+\item We conduct comprehensive experiments on two public datasets, including S\&R performance analysis, mutual information estimation, parameter space visualization, gradient conflict analysis and ablation study of different modules, to validate GenSR’s effectiveness and efficiency compared to other baselines across both S\&R tasks.
+\end{enumerate}
+% \item We provide a theoretical analysis based on information theory, demonstrating that the generative paradigm enhances mutual information compared to the discriminative paradigm.
+% \footnote{Our code and data are available at \url{https://anonymous.4open.science/r/GenSR-74C5}.}
+% \todo{Create the repos at https://anonymous.4open.science/}}
+% When integrating both S\&R interactions within the generative paradigm, there are some challenges associated with modeling items and users in complex S\&R scenarios:
+% 1) Item-side Challenge: 
+% How to effectively model item representations that encompass sufficient information for both S\&R tasks.
+% Specifically, recommendation relies more on collaborative filtering (CF) derived from historical interactions~\cite{zhao2023popularity}, while search depends heavily on semantic matching between queries and items. 
+% Involving these two types of information into the input and jointly modeling the item representations is a non-trivial task.
+% 2) User-side Challenge: 
+% How to capture user preferences from extensive S\&R interaction histories. Extracting complex and nuanced user preferences from heterogeneous interaction histories remains a significant challenge due to the diversity and intricacy of user behavior patterns.
+
+
+% Paragraph 5: Method
+% To address the challenges on the item and user sides, GenSR encompasses two strategies:
+% 1) Dual-view Representation:
+% This approach aims to learn item representations independently from both the CF view and the semantic view. 
+% By leveraging these dual-view representations, the model can effectively integrate the diverse information required to support both S\&R tasks.
+% 2) S\&R History Soft-filtering:
+% This method calculates an importance score for each item in the S\&R history relative to potential candidate items. These scores are then used to soft-filter historical interactions, ensuring that the most relevant information is prioritized for S\&R tasks.
+% To ensure consistent behavior for the same users, GenSR applies contrastive learning to align the CF and semantic representations of the same users, making their attributes more coherent compared to other users. 
+
+
