@@ -21,7 +21,7 @@
 | 场景 | 完整材料 | 适合对照阅读的内容 |
 | --- | --- | --- |
 | 计算机会议 | [ICLR MACPO 完整回复](参考rebuttal/ICLR_MACPO_rebuttal.md) | Overall 怎样概括认可点与回应动作，逐位回复怎样用对照表解释结果。 |
-| 计算机期刊 | [UnifyGen 完整 LaTeX 工程](参考rebuttal/TOIS25_UnifyGen_MR__Reply_) · [回复正文](参考rebuttal/TOIS25_UnifyGen_MR__Reply_/main.tex) | 怎样区分原意见、作者答复和返修稿中的具体修改。 |
+| 计算机期刊 | [SACD 完整原包](参考rebuttal/TOIS_major_rebuttal_SACD.zip) · [回复正文](参考rebuttal/SACD_回复正文.tex) | 怎样从修订概况进入副编辑和三位审稿人的意见，逐条说明修改位置。 |
 
 [参考目录说明](参考rebuttal/README.md)列出原件及案例复盘的阅读入口，包括 SwarmRSI、RubricReviewer、两篇 EMNLP 论文和期刊大修案例。
 

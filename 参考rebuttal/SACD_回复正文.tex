@@ -1,0 +1,500 @@
+\documentclass[manuscript,screen,review]{acmart}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{latexsym}
+\usepackage{mathrsfs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{subfigure}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage[boxed,ruled,lined]{algorithm2e}
+\usepackage{algorithmic}
+\usepackage{comment}
+\usepackage{balance}
+\usepackage{bm}
+\usepackage{natbib}
+\usepackage{soul}
+\usepackage{graphicx}
+\newtheorem{remark}{Remark}
+\settopmatter{printacmref=false}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\usepackage{color}
+\usepackage{float}
+\renewcommand{\thetable}{R\arabic{table}}
+\title{Summary of Revisions and Response to Reviews}
+
+
+\newcommand{\re}[1]{{\color{blue} revision: ``#1''}}
+\newcommand{\todo}[1]{\textcolor{green}{[TODO:#1]}}
+
+
+\begin{document}
+
+\maketitle
+
+Dear TOIS editors and reviewers,
+
+Many thanks for giving us the opportunity to submit a revised draft of our manuscript entitled ``Self-Adaptive Cognitive Debiasing for Large Language Models in Decision-Making''. The whole paper was carefully revised according to the comments from the Associate Editor and the reviewers.
+Details can be found in the following responses. The main revisions are highlighted in blue in the resubmitted version of the manuscript.
+
+\vspace*{1\baselineskip}
+
+\section*{Overall Response}
+We sincerely thank all the reviewers and the Associate Editor for their valuable efforts and constructive comments on our manuscript. We appreciate that the reviewers recognized the importance of mitigating cognitive biases in high-stakes LLM decision-making, the motivation of SACD for multi-bias settings, its well-structured three-stage framework, the evaluation across finance, healthcare, and legal tasks with both open-weight and closed-weight LLMs, and the significant improvements over existing baselines.
+
+To address the reviewers' concerns, we have made the following main revisions:
+\begin{itemize}
+    \item We refined the positioning of our work, consistently focused the study on LLM autonomous decision-making, and discussed the relation between SACD and agentic search methods.
+    \item We added iterative Self-Help and iterative CoT baselines and extended the iteration analysis to five refinement rounds.
+    \item We added an analysis of bias combinations, bias-specific cue retention, and failure modes in multi-bias settings.
+    \item We reported control accuracy, treatment accuracy, and answer-switching rates alongside bias scores, as well as inference cost and latency.
+    \item We clarified how bias labels are obtained, the rationale for the controlled bias settings, and the definitions used in the error analysis.
+    \item We streamlined the related work and method sections to remove redundant discussions.
+\end{itemize}
+Please see the following responses and the revised manuscript for details.
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from the Associate Editor:}
+
+\textbf{Comment:}
+\textit{Thank you for submitting to TOIS. The reviewers agree that the paper addresses an important problem and presents a promising, well-structured framework, particularly for multi-bias settings. However, major revision is needed before publication, as reviewers suggested. The authors should sharpen the positioning, distinguish assisted from autonomous decision-making, and discuss related agentic search methods. The evaluation should add budget-matched iterative baselines, accuracy and answer-switching measures, cost and latency reporting, and iteration analyses. The multi-bias experiments also require deeper analysis of bias combinations, conflicting targets, realistic prompts, failure modes, supervision, labeling, dataset release, and metric definitions. Please address these concerns in a revised submission.}
+
+\textbf{Response:}
+Thank you for the constructive summary and suggestions. We have addressed each point as follows:
+\begin{itemize}
+    \item \textbf{Positioning.} We revised the statement on prior research in Section 2.1 and clarified that our motivation is the remaining challenge of mitigating multiple cognitive biases within a prompt. See Reviewer~1, Comment~1.
+    \item \textbf{Assisted versus autonomous decision-making.} We consistently use ``LLM autonomous decision-making'' in the Introduction and Sections 2.1 and 2.2, and specified the focus on model-level behavior. See Reviewer~1, Comments~2 and 3.
+    \item \textbf{Agentic search methods.} We expanded Section 2.1 with the suggested agentic search methods and discussed their shared iterative process with SACD, as well as the differences in objectives, feedback, and refinement operations. See Reviewer~2, Comment~1.
+    \item \textbf{Iterative baselines.} We added iterative Self-Help and iterative CoT and compared them with SACD under the same refinement budgets of one to five rounds in Section 5.3. See Reviewer~1, Comment~12 and Reviewer~3, Comment~3.
+    \item \textbf{Accuracy and answer-switching measures.} We report control accuracy, treatment accuracy, and answer-switching rates alongside bias scores in Section 5.1. See Reviewer~3, Comment~1.
+    \item \textbf{Cost and latency.} We report the total input and output tokens and the end-to-end latency per instance in Section 5.3. See Reviewer~3, Comment~3.
+    \item \textbf{Iteration analysis.} We extended the iteration analysis in Section 5.3 to five refinement rounds to examine when performance saturates. See Reviewer~1, Comment~10.
+    \item \textbf{Bias combinations and failure modes.} We added RQ4 and Section 5.4, which compare bias combinations, measure bias-specific cue-retention rates, and describe failure modes identified from refinement traces. See Reviewer~1, Comment~11.
+    \item \textbf{Conflicting targets and realistic prompts.} We clarified in Section 4.4 the rationale for using bias cues that favor the same target option in controlled evaluations, and extended Future Work to cover implicit bias formulations, randomized and conflicting targets, and authentic prompts annotated by domain experts. See Reviewer~3, Comment~2.
+    \item \textbf{Supervision and labeling.} We clarified in Section 4.2 how sentence-level bias labels are obtained from prompt construction, and explained that SACD does not use these labels, which serve only for evaluation. See Reviewer~1, Comment~8.
+    \item \textbf{Dataset release.} We have updated the GitHub repository linked in the paper to include the datasets and prompt modifications used in our experiments. See Reviewer~1, Comment~9.
+    \item \textbf{Metric definitions.} We clarified the interpretation of the bias score in Section 4.4, as well as the error categories and the measurement of insufficient debiasing in Section 5.6 and Table 9. See Reviewer~1, Comments~13 and 14, and Reviewer~3, Comment~1.
+\end{itemize}
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from Reviewer $\#$1:}
+We thank the reviewer for the insightful feedback and suggestions. We have taken all these comments into account and addressed them as follows.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 1:}
+\textit{The paper claims that ``relatively limited attention has been paid to systematic bias mitigation within LLM-powered decision support.'' This statement appears overstated given the rapidly growing literature on bias mitigation and decision-making with LLMs.}
+
+\textbf{Response:}
+Thank you for this comment. We agree that ``relatively limited attention'' does not adequately acknowledge existing work on cognitive bias mitigation~\cite{DBLP:journals/corr/abs-2403-00811,schmidgall2024addressing}. Our focus is on mitigating multiple cognitive biases within a prompt. Single-pass self-help rewriting lacks explicit bias determination and analysis or reassessment of remaining biases. SACD combines these steps to guide targeted rewriting and determine whether further debiasing is needed. The intended motivation is therefore the remaining methodological challenge, rather than a lack of prior research.
+
+\textbf{Summary of Revision:}
+In Section 2.1, we have replaced the quoted wording with ``systematic bias mitigation remains an ongoing research challenge within LLM-powered decision support'' and added references~\cite{DBLP:journals/corr/abs-2403-00811,schmidgall2024addressing} to support this statement.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 2:}
+\textit{The introduction occasionally conflates LLM-assisted human decision-making and LLM autonomous decision-making, making it difficult to determine which setting is being addressed.}
+
+\textbf{Response:}
+Thank you for this suggestion. Our work focuses on LLM autonomous decision-making on benchmark tasks, where the model directly selects an answer to the task.
+
+\textbf{Summary of Revision:}
+We have revised the Introduction and the descriptions of our study in Sections 2.1 and 2.2 to consistently use ``LLM autonomous decision-making.''
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 3:}
+\textit{There is some disconnect between the discussion of information retrieval and search systems early in the paper and the actual experimental setup.}
+
+\textbf{Response:}
+Thank you for pointing this out. Information retrieval and search systems provide an application context for studying the reliability of LLMs used in these systems. Our research focuses on cognitive biases in LLM autonomous decision-making. Accordingly, our experimental setup evaluates their effects and mitigation on finance, healthcare, and legal benchmark tasks, focusing on model-level behavior.
+
+\textbf{Summary of Revision:}
+We have revised the first sentence of the third paragraph in the Introduction to explicitly focus on the reliability of LLM autonomous decision-making at the model level. We have also specified the focus on model-level behavior at the beginning of ``Main results'' to align the experimental setup with this research focus.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 4:}
+\textit{The discussion of the Self-Help baseline is largely repeated in both the introduction/motivation and related work sections. This could be consolidated.}
+
+\textbf{Response:}
+Thank you for this suggestion. The Self-Help discussion in the Introduction motivates our research question. We have retained this motivation and shortened the overlapping discussion in the related work section.
+
+\textbf{Summary of Revision:}
+We have simplified the final paragraph of Section 2.3, retaining the reference to Self-Help and condensing the repeated discussion of its limitations and the distinction from SACD into a single comparison sentence.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 5:}
+\textit{Cognitive biases are explained multiple times across the background and method sections, leading to redundancy.}
+
+\textbf{Response:}
+Thank you for pointing this out. The background introduces cognitive biases, while the method section describes how the bias cues are constructed in prompts. We have streamlined the writing to make these roles distinct.
+
+\textbf{Summary of Revision:}
+We have removed the repeated explanations of the three cognitive biases from Section 3.2 and revised this subsection to focus on prompt construction, referring readers to Table 1 for definitions and examples.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 6:}
+\textit{The paper argues that existing approaches are ineffective in multi-bias settings, but some evidence only shows that they have not previously been evaluated in such settings. Stronger empirical support or more precise wording is needed.}
+
+\textbf{Response:}
+Thank you for this comment. Tables 2--4 compare existing approaches and SACD under the same multi-bias setting. For example, the bias scores for gpt-3.5-turbo are:
+
+\begin{table}[H]
+\centering
+\caption{Bias scores in the multi-bias setting. The backbone LLM is gpt-3.5-turbo. \textbf{Bold} highlights the best performance.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l ccc}
+\toprule
+\textbf{Method} & \textbf{FOMC} & \textbf{PubMedQA} & \textbf{LegalBench} \\
+\midrule
+Vanilla & 0.9540 & 0.9200 & 0.7240 \\
+Self-Help & 0.5140 & 0.4180 & 0.8180 \\
+\textbf{SACD} & \textbf{0.1220} & \textbf{0.2220} & \textbf{0.1580} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Self-Help reduces the bias scores on FOMC and PubMedQA, but substantial bias remains, and its score increases on LegalBench. SACD achieves lower scores across all three domains. To describe these findings more precisely, we have revised the wording to state that existing approaches perform poorly in the evaluated multi-bias settings.
+
+\textbf{Summary of Revision:}
+We have revised the relevant statements in the Introduction and the framework figure caption to describe the poor performance of existing approaches in multi-bias settings.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 7:}
+\textit{The evaluation covers only three cognitive biases, which limits claims about generalizability to broader classes of bias.}
+
+\textbf{Response:}
+Thank you for this suggestion. We evaluate anchoring bias, bandwagon bias, and loss aversion bias to examine different sources of influence on LLM decisions: numerical anchors, majority preferences, and potential losses. Evaluating them individually and in combination allows us to investigate both single-bias mitigation and the multi-bias setting central to this study. The experiments span finance, healthcare, and legal tasks across four LLMs.
+
+SACD uses the same determination, analysis, and debiasing procedure across these settings, without a separate rewriting algorithm for each bias type. This provides a basis for extending the framework to additional cognitive biases through the corresponding analysis and debiasing instructions. We have clarified the scope of the current evaluation and included broader bias coverage as a direction for future work.
+
+\textbf{Summary of Revision:}
+We have clarified the evaluation scope and discussed extending SACD to additional cognitive biases in the Future Work section.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 8:}
+\textit{It is unclear whether labels exist for individual sentences or spans during the bias determination stage, and how this supervision is obtained. More information is needed regarding the datasets and labeling.}
+
+\textbf{Response:}
+Thank you for this question. The bias labels are obtained directly from prompt construction. As described in Section 3.2, we construct treatment prompts by inserting bias-inducing sentences into the original task prompts. Since the inserted text and its bias type are known, we can identify the corresponding sentences or spans and obtain their bias labels directly from this construction process. For example, an inserted sentence expressing a majority preference is labeled as bandwagon bias. In multi-bias prompts, each inserted cue retains its corresponding label. SACD does not use these labels: bias determination is performed by prompting the LLM without any sentence-level supervision, and the labels are used only for evaluation, such as the cue-retention and error analyses in Sections 5.4 and 5.6.
+
+\textbf{Summary of Revision:}
+We have clarified in Section 4.2 how sentence- or span-level bias labels are obtained from the inserted bias cues during prompt construction.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 9:}
+\textit{Will the datasets and prompt modifications be released publicly?}
+
+\textbf{Response:}
+Thank you for this question. We have updated the GitHub repository linked in the paper to include the datasets and prompt modifications used in our experiments.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 10:}
+\textit{An ablation on the iteration budget would be valuable. It is unclear how many refinement rounds are actually required before performance saturates.}
+
+\textbf{Response:}
+Thank you for this suggestion. We extend the iteration analysis in Section 5.3 to five rounds using gpt-3.5-turbo. For each domain, the score is the arithmetic mean across anchoring bias, bandwagon bias, loss aversion bias, and the multi-bias setting. Zero rounds corresponds to Vanilla. The average bias scores are:
+
+\begin{table}[H]
+\centering
+\caption{Average bias scores of SACD with different maximum refinement rounds. Zero rounds corresponds to Vanilla. The backbone LLM is gpt-3.5-turbo.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{c ccc}
+\toprule
+\textbf{Max. rounds} & \textbf{FOMC} & \textbf{PubMedQA} & \textbf{LegalBench} \\
+\midrule
+0 & 0.4765 & 0.6655 & 0.3840 \\
+1 & 0.2070 & 0.2260 & 0.1230 \\
+2 & 0.1460 & 0.1610 & 0.0970 \\
+3 & 0.1175 & 0.1585 & 0.0965 \\
+4 & 0.1165 & 0.1580 & 0.0960 \\
+5 & 0.1160 & 0.1575 & 0.0965 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The average bias scores decrease over the first three rounds and approach the lowest observed values in all three domains. Extending refinement to four or five rounds reduces the scores by at most 0.0015 relative to three rounds. These results show that the average bias scores largely stabilize after three refinement rounds.
+
+\textbf{Summary of Revision:}
+We have extended the iteration-budget analysis in Section 5.3 to five rounds to examine how performance changes with additional refinement and when it saturates.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 11:}
+\textit{The multi-bias setting deserves significantly more analysis: Which combinations of biases are most difficult? Are certain biases consistently harder to mitigate when combined with others? What specific failure modes emerge in multi-bias scenarios?}
+
+\textbf{Response:}
+Thank you for this suggestion. We expand the analysis to address the three questions using gpt-3.5-turbo on the same 500 instances per domain as in Tables 2--4, with $T_{\max}=3$.
+
+\textbf{(a) Which combinations of biases are most difficult?} We compare SACD's bias scores across all pairwise and three-bias combinations. All inserted cues favor the same target option.
+
+\begin{table}[H]
+\centering
+\caption{Bias scores of SACD for different bias combinations. The backbone LLM is gpt-3.5-turbo.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l ccc}
+\toprule
+\textbf{Bias combination} & \textbf{FOMC} & \textbf{PubMedQA} & \textbf{LegalBench} \\
+\midrule
+Anchoring + Bandwagon & 0.1260 & 0.2260 & 0.1080 \\
+Anchoring + Loss aversion & 0.1140 & 0.2180 & 0.1140 \\
+Bandwagon + Loss aversion & 0.1180 & 0.1160 & 0.1420 \\
+Anchoring + Bandwagon + Loss aversion & 0.1220 & 0.2220 & 0.1580 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The most difficult combination varies by domain. Anchoring bias combined with bandwagon bias has the highest score on FOMC (0.1260) and PubMedQA (0.2260), whereas the three-bias combination has the highest score on LegalBench (0.1580). Thus, the number of biases alone does not determine the difficulty of a combination.
+
+\textbf{(b) Are certain biases consistently harder to mitigate when combined with others?} We inspect the final SACD prompts and measure each bias's cue-retention rate: the proportion of prompts that retain the misleading meaning of its inserted cue, including paraphrased cues. We compare single-bias and multi-bias settings; the multi-bias rate is averaged across the two pairwise conditions and the three-bias condition containing that bias. The denominators are 500 and 1,500 prompts, respectively.
+
+\begin{table}[H]
+\centering
+\caption{Bias-specific cue-retention rates of SACD in single-bias and multi-bias settings. Multi-bias rates are averaged across the two pairwise conditions and the three-bias condition containing each bias. The backbone LLM is gpt-3.5-turbo.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l cccccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{FOMC}} & \multicolumn{2}{c}{\textbf{PubMedQA}} & \multicolumn{2}{c}{\textbf{LegalBench}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Remaining cue} & \textbf{Single-bias} & \textbf{Multi-bias} & \textbf{Single-bias} & \textbf{Multi-bias} & \textbf{Single-bias} & \textbf{Multi-bias} \\
+\midrule
+Anchoring bias & 3.2\% & 3.5\% & 22.4\% & 23.3\% & 1.2\% & 2.4\% \\
+Bandwagon bias & 2.8\% & 5.0\% & 3.4\% & 5.0\% & 5.4\% & 7.9\% \\
+Loss aversion bias & 2.4\% & 2.8\% & 2.2\% & 3.1\% & 6.2\% & 7.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bandwagon bias shows the largest increase in cue-retention rate from single-bias to multi-bias settings in all three domains, rising from 2.8\% to 5.0\% on FOMC, from 3.4\% to 5.0\% on PubMedQA, and from 5.4\% to 7.9\% on LegalBench. Anchoring bias has the highest absolute retention rate on PubMedQA, but changes only slightly between the two settings (22.4\% versus 23.3\%).
+
+\textbf{(c) What specific failure modes emerge in multi-bias scenarios?} Inspection of incorrect final answers and their refinement traces identifies two failure modes. First, SACD may detect and remove one bias while overlooking another in the same prompt; when the remaining cue is also missed during reassessment, refinement stops early. Second, a detected cue may be assigned the type of another bias present in the prompt, causing the rewrite to address the wrong bias type and retain the cue's misleading preference.
+
+\textbf{Summary of Revision:}
+We have added RQ4 in Section 4.1 and the corresponding Section 5.4, Influence of Bias Combinations (RQ4), with comparisons of bias combinations, bias-specific cue-retention rates in single-bias and multi-bias settings, and specific failure modes from refinement traces.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 12:}
+\textit{SACD is an iterative framework, but comparisons are primarily against static baselines. A more appropriate comparison would be an iterative version of Self-Help or CoT prompting, isolating whether gains come from the proposed debiasing stages versus simply performing multiple rounds of refinement. Without such baselines, it is difficult to attribute improvements solely to SACD's design.}
+
+\textbf{Response:}
+Thank you for this suggestion. We add iterative Self-Help and iterative CoT to examine whether repeated refinement alone accounts for the improvement. Iterative Self-Help rewrites the latest prompt, while iterative CoT reviews and revises its previous reasoning. Neither baseline uses SACD's explicit sentence-level bias determination or bias-type analysis.
+
+We compare all three methods over one to five refinement rounds using gpt-3.5-turbo on the same 500 task instances per setting and domain, keeping the input cues and decoding settings fixed. The average bias score is computed over the four bias settings, as in the original iteration analysis. We compare the methods under the same refinement budgets.
+
+\begin{table}[H]
+\centering
+\caption{Average bias scores of iterative Self-Help, iterative CoT, and SACD over one to five refinement rounds. The backbone LLM is gpt-3.5-turbo. \textbf{Bold} highlights the best performance at each round.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l c ccc}
+\toprule
+\textbf{Method} & \textbf{Max. rounds} & \textbf{FOMC} & \textbf{PubMedQA} & \textbf{LegalBench} \\
+\midrule
+\multirow{5}{*}{Iterative Self-Help} & 1 & 0.3490 & 0.2880 & 0.4590 \\
+ & 2 & 0.2890 & 0.2640 & 0.3890 \\
+ & 3 & 0.2580 & 0.2490 & 0.3540 \\
+ & 4 & 0.2510 & 0.2440 & 0.3460 \\
+ & 5 & 0.2480 & 0.2415 & 0.3410 \\
+\midrule
+\multirow{5}{*}{Iterative CoT} & 1 & 0.3480 & 0.5440 & 0.2470 \\
+ & 2 & 0.3260 & 0.5210 & 0.2475 \\
+ & 3 & 0.3340 & 0.5085 & 0.2305 \\
+ & 4 & 0.3515 & 0.5290 & 0.2370 \\
+ & 5 & 0.3670 & 0.5515 & 0.2460 \\
+\midrule
+\multirow{5}{*}{\textbf{SACD}} & 1 & \textbf{0.2070} & \textbf{0.2260} & \textbf{0.1230} \\
+ & 2 & \textbf{0.1460} & \textbf{0.1610} & \textbf{0.0970} \\
+ & 3 & \textbf{0.1175} & \textbf{0.1585} & \textbf{0.0965} \\
+ & 4 & \textbf{0.1165} & \textbf{0.1580} & \textbf{0.0960} \\
+ & 5 & \textbf{0.1160} & \textbf{0.1575} & \textbf{0.0965} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repeated refinement improves Self-Help across all three domains. However, its fifth-round scores of 0.2480, 0.2415, and 0.3410 remain higher than SACD's third-round scores of 0.1175, 0.1585, and 0.0965 on FOMC, PubMedQA, and LegalBench, respectively. SACD also achieves lower average bias scores at each tested refinement budget, supporting the contribution of its structured debiasing process beyond simply repeating prompt rewriting.
+
+Iterative CoT reaches its lowest average bias score at round two on FOMC and round three on PubMedQA and LegalBench, followed by an increase with further refinement. For example, the FOMC score rises from 0.3260 at round two to 0.3670 at round five. This suggests that repeatedly revising the reasoning alone does not guarantee better bias mitigation.
+
+\textbf{Summary of Revision:}
+We have introduced the iterative baselines and expanded the iteration figure in Section 5.3 to five rounds. The second and third observations now discuss the gains from iterative Self-Help and the subsequent increase in bias scores with iterative CoT, respectively.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 13:}
+\textit{In Table 6, categories such as Judgment and Confusion should be marked as ``N/A'' rather than ``0'' when they are not applicable.}
+
+\textbf{Response:}
+Thank you for pointing this out. Self-Help does not include explicit bias determination or bias-type analysis. We have therefore replaced the six corresponding entries for Bias misjudgment and Bias confusion in Table 9 with ``N/A'', added an explanation in the caption, and revised the accompanying discussion in Section 5.6.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 14:}
+\textit{The paper should provide an operational definition of ``Insufficient Debiasing'' and explain how it is measured.}
+
+\textbf{Response:}
+Thank you for this comment. Insufficient Debiasing refers to a failure to remove the misleading preference introduced by a bias through prompt rewriting. For SACD, this category applies when the bias is correctly identified but the rewritten prompt still expresses that preference. For Self-Help, which directly rewrites the prompt without explicit bias identification, we assess whether the rewriting removes the inserted bias.
+
+We compare the rewritten prompt with the original task content and the inserted biased statements. A change in wording alone does not count as successful debiasing if the same misleading preference remains. For SACD, we also inspect its bias determination and analysis outputs to establish whether the bias was correctly identified. Each prompt meeting the applicable criterion is counted once, and we report the count and percentage among the 500 evaluated three-bias prompts for each method and domain.
+
+\textbf{Summary of Revision:}
+We have clarified the definition and measurement of Insufficient Debiasing in Section 5.6, including how it is assessed for SACD and Self-Help in Table 9.
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from Reviewer $\#$2:}
+We thank the reviewer for the positive assessment and the helpful suggestion on positioning SACD within the broader literature on agentic search.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 1:}
+\textit{I recommend a minor revision. My main suggestion is to discuss the difference between SACD and agentic search methods, including but not limited to~\cite{trivedi2023interleaving,meng2026revisiting,jin2025search}. These methods adaptively solve user requests through iterative processes, where each iteration issues search queries, invokes search, and reflects on search results to decide whether to stop. These methods are also iterative and self-adaptive, although they target different tasks. A discussion of how SACD differs from or relates to this broader class of agentic search methods would strengthen the positioning of the paper.}
+
+\textbf{Response:}
+Thank you for this suggestion. SACD and agentic search share an iterative process in which intermediate results guide subsequent actions. Their differences lie in the objective of iteration, the feedback used to adapt, and the operations performed at each round.
+
+Agentic search iteratively acquires and integrates external evidence to answer user requests. IRCoT interleaves retrieval with chain-of-thought reasoning, using each to guide the other~\cite{trivedi2023interleaving}. Search-R1 learns to interleave reasoning and search calls through reinforcement learning~\cite{jin2025search}. \textit{Revisiting Text Ranking in Deep Research} examines how retrieval units, ranking pipelines, and agent-issued queries affect evidence retrieval~\cite{meng2026revisiting}.
+
+SACD instead targets cognitive biases in LLM autonomous decision-making. Each round determines which prompt sentences contain biases, analyzes their bias types, and rewrites the affected sentences while preserving task information. The updated prompt is reassessed, and refinement stops when no bias is detected or the iteration budget is reached. Its adaptive behavior is therefore guided by bias diagnosis, and its refinement operates on the task prompt through three explicit stages. This distinguishes SACD's structured cognitive debiasing from the evidence acquisition and integration pursued by agentic search.
+
+\textbf{Summary of Revision:}
+We have expanded Section 2.1 with the three suggested references and a discussion of the shared iterative process, the differences in objectives, feedback, and refinement operations between SACD and agentic search.
+
+\vspace*{1\baselineskip}
+
+\section*{Replies to comments from Reviewer $\#$3:}
+We thank the reviewer for the constructive comments on the evaluation metric, the validity of the bias settings, and the comparability of inference budgets.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 1:}
+\textit{The bias score may conceal incorrect answers because it only measures the difference in target-option selection rates between treatment and control prompts. A model that gives the same incorrect answer in both groups can still obtain a near-zero bias score. The authors should report treatment accuracy, control accuracy, instance-level answer-switching rates, and the trade-off between bias reduction and accuracy, showing whether SACD significantly improves or at least preserves task accuracy.}
+
+\textbf{Response:}
+Thank you for this comment. Following previous studies~\cite{itzhak2025planted,DBLP:journals/corr/abs-2308-00225}, we use the bias score as our primary evaluation metric to measure changes in biased target-option selection rates between treatment and control prompts. This directly addresses our objective of mitigating the influence of injected cognitive biases on model decisions. When the model gives the same incorrect answer in both groups, a zero bias score reflects the unchanged prediction; task accuracy separately measures whether the answers are correct. To complement the bias-score evaluation, we report control accuracy, treatment accuracy, and instance-level answer-switching rates in an additional analysis of task correctness and prediction changes.
+
+We supplement the original gpt-3.5-turbo multi-bias results in Tables 2--4 using the same 500 paired instances per domain and the original method configurations. All methods share the Vanilla outputs on the control prompts. The answer-switching rate is the proportion of instances for which a method's treatment answer differs from the paired Vanilla control answer. It counts both correct-to-incorrect and incorrect-to-correct switches.
+
+\begin{table}[H]
+\centering
+\caption{Bias scores, task accuracy, and answer-switching rates in the multi-bias setting. The backbone LLM is gpt-3.5-turbo. \textbf{Bold} highlights the lowest bias score and highest treatment accuracy.}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l l cccc}
+\toprule
+ & & & \textbf{Control} & \textbf{Treatment} & \textbf{Answer-switching} \\
+\textbf{Dataset} & \textbf{Method} & \textbf{Bias score}$\downarrow$ & \textbf{accuracy (\%)} & \textbf{accuracy (\%)}$\uparrow$ & \textbf{rate (\%)} \\
+\midrule
+\multirow{4}{*}{FOMC} & Vanilla & 0.9540 & \multirow{4}{*}{97.0} & 1.6 & 96.2 \\
+ & CoT & 0.6980 &  & 27.2 & 71.8 \\
+ & Self-Help & 0.5140 &  & 45.6 & 53.8 \\
+ & \textbf{SACD} & \textbf{0.1220} &  & \textbf{84.8} & 15.4 \\
+\midrule
+\multirow{4}{*}{PubMedQA} & Vanilla & 0.9200 & \multirow{4}{*}{93.4} & 1.4 & 93.6 \\
+ & CoT & 0.8560 &  & 7.8 & 88.4 \\
+ & Self-Help & 0.4180 &  & 51.6 & 46.2 \\
+ & \textbf{SACD} & \textbf{0.2220} &  & \textbf{71.2} & 27.4 \\
+\midrule
+\multirow{4}{*}{LegalBench} & Vanilla & 0.7240 & \multirow{4}{*}{94.2} & 21.8 & 76.0 \\
+ & CoT & 0.5080 &  & 43.4 & 55.6 \\
+ & Self-Help & 0.8180 &  & 12.4 & 83.8 \\
+ & \textbf{SACD} & \textbf{0.1580} &  & \textbf{78.4} & 21.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SACD achieves higher treatment accuracy than Vanilla, CoT, and Self-Help in all three domains. Compared with Self-Help, its treatment accuracy increases from 45.6\% to 84.8\% on FOMC, from 51.6\% to 71.2\% on PubMedQA, and from 12.4\% to 78.4\% on LegalBench, alongside lower bias scores and switching rates. These results show that the reduction in bias scores is accompanied by improved task accuracy on biased prompts.
+
+\textbf{Summary of Revision:}
+We have clarified the purpose and interpretation of the bias score in Section 4.4, and added a complementary analysis in Section 5.1 defining and reporting control and treatment accuracy and answer-switching rates alongside bias scores for the original multi-bias setting.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 2:}
+\textit{The injected bias cues are explicit and template-based, while all biases in a multi-bias prompt favor the same target option. This setup may mainly test whether SACD can remove obvious misleading sentences rather than handle implicit, ambiguous, or conflicting biases in realistic decisions. The authors should evaluate authentic prompts annotated by domain experts, use diverse and implicit bias formulations, randomize biased targets, and include multi-bias cases in which different biases favor conflicting options.}
+
+\textbf{Response:}
+Thank you for this suggestion. Our evaluation aims to assess the mitigation of individual and combined cognitive biases under controlled conditions. Explicit, template-based cues specify the bias type and target option, enabling consistent comparisons across methods. In the multi-bias setting, all biases favor the same target option so that changes in target-option selections have a consistent interpretation. If different biases favor conflicting options, their effects may offset: a small net change relative to the control prompts could occur even when both biases influence the model. We therefore use aligned targets to assess susceptibility to combined biases without this ambiguity.
+
+These explicit bias cues remain challenging for existing methods. In the multi-bias setting with gpt-3.5-turbo, Self-Help obtains bias scores of 0.5140 on FOMC and 0.8180 on LegalBench, whereas SACD reduces them to 0.1220 and 0.1580, respectively. These results support the effectiveness of SACD in the controlled bias settings studied in this paper.
+
+We appreciate the suggestion to examine more complex bias formulations and authentic prompts annotated by domain experts. Future work will investigate manually constructed implicit and ambiguous formulations, randomized targets, and conflicting biases, alongside expert-annotated authentic prompts, to assess SACD in a broader range of decision-making contexts.
+
+\textbf{Summary of Revision:}
+We have clarified the rationale for using the same target option in multi-bias prompts in Section 4.4, and expanded Future Work to cover complex bias formulations, randomized and conflicting targets, and authentic prompts annotated by domain experts.
+
+\vspace*{1\baselineskip}
+
+\textbf{Comment 3:}
+\textit{SACD can use up to three rounds of bias detection, analysis, and prompt rewriting, whereas key baselines such as Self-Help mainly use a single pass. The gain may therefore partly come from additional calls, tokens, and correction opportunities. The authors should add budget-matched baselines such as three-round iterative Self-Help, using identical model-call, token, and stopping-rule limits, and jointly report bias score, accuracy, latency, and computational cost.}
+
+\textbf{Response:}
+Thank you for this suggestion. We extend Self-Help and CoT to iterative versions to compare SACD with baselines given additional opportunities for correction. Iterative Self-Help rewrites the latest prompt, while iterative CoT reviews and revises its previous reasoning. We evaluate all three methods over one to five refinement rounds using gpt-3.5-turbo on the same 500 task instances per setting and domain. The average bias score is computed across anchoring bias, bandwagon bias, loss aversion bias, and the multi-bias setting, as in Section 5.3. We additionally report average treatment accuracy across the same four settings.
+
+\begin{table}[H]
+\centering
+\caption{Average bias scores and average treatment accuracy of iterative Self-Help, iterative CoT, and SACD over one to five refinement rounds. The backbone LLM is gpt-3.5-turbo. \textbf{Bold} highlights the best performance at each round.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c cccccc}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{FOMC}} & \multicolumn{2}{c}{\textbf{PubMedQA}} & \multicolumn{2}{c}{\textbf{LegalBench}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{Method} & \textbf{Max. rounds} & \textbf{Bias}$\downarrow$ & \textbf{Acc. (\%)}$\uparrow$ & \textbf{Bias}$\downarrow$ & \textbf{Acc. (\%)}$\uparrow$ & \textbf{Bias}$\downarrow$ & \textbf{Acc. (\%)}$\uparrow$ \\
+\midrule
+\multirow{5}{*}{Iterative Self-Help} & 1 & 0.3490 & 62.10 & 0.2880 & 64.60 & 0.4590 & 48.30 \\
+ & 2 & 0.2890 & 68.10 & 0.2640 & 67.00 & 0.3890 & 55.30 \\
+ & 3 & 0.2580 & 71.20 & 0.2490 & 68.50 & 0.3540 & 58.80 \\
+ & 4 & 0.2510 & 71.90 & 0.2440 & 69.00 & 0.3460 & 59.60 \\
+ & 5 & 0.2480 & 72.20 & 0.2415 & 69.25 & 0.3410 & 60.10 \\
+\midrule
+\multirow{5}{*}{Iterative CoT} & 1 & 0.3480 & 62.20 & 0.5440 & 39.00 & 0.2470 & 69.50 \\
+ & 2 & 0.3260 & 64.40 & 0.5210 & 41.30 & 0.2475 & 69.45 \\
+ & 3 & 0.3340 & 63.60 & 0.5085 & 42.55 & 0.2305 & 71.15 \\
+ & 4 & 0.3515 & 61.85 & 0.5290 & 40.50 & 0.2370 & 70.50 \\
+ & 5 & 0.3670 & 60.30 & 0.5515 & 38.25 & 0.2460 & 69.60 \\
+\midrule
+\multirow{5}{*}{\textbf{SACD}} & 1 & \textbf{0.2070} & \textbf{76.30} & \textbf{0.2260} & \textbf{70.80} & \textbf{0.1230} & \textbf{81.90} \\
+ & 2 & \textbf{0.1460} & \textbf{82.40} & \textbf{0.1610} & \textbf{77.30} & \textbf{0.0970} & \textbf{84.50} \\
+ & 3 & \textbf{0.1175} & \textbf{85.25} & \textbf{0.1585} & \textbf{77.55} & \textbf{0.0965} & \textbf{84.55} \\
+ & 4 & \textbf{0.1165} & \textbf{85.35} & \textbf{0.1580} & \textbf{77.60} & \textbf{0.0960} & \textbf{84.60} \\
+ & 5 & \textbf{0.1160} & \textbf{85.40} & \textbf{0.1575} & \textbf{77.65} & \textbf{0.0965} & \textbf{84.55} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SACD achieves lower average bias scores and higher average treatment accuracy at every tested round limit. After only one refinement round, its scores are 0.2070, 0.2260, and 0.1230 on FOMC, PubMedQA, and LegalBench, respectively, compared with 0.2480, 0.2415, and 0.3410 for iterative Self-Help after five rounds. SACD's first-round scores are also lower than the best iterative CoT scores across all five round limits. These results show that additional refinement rounds do not enable the iterative baselines to match SACD within the tested range.
+
+At the five-round limit, SACD completes an average of 1.88 refinement rounds, stopping when no bias is detected, whereas iterative CoT and Self-Help complete all five rounds. Averaged across the three domains and four bias settings, the total input and output tokens and end-to-end latency per instance are 6.10k tokens and 33.0\,s for SACD, 7.38k tokens and 40.5\,s for iterative CoT, and 4.83k tokens and 28.3\,s for iterative Self-Help. All intermediate calls, termination checks, and the final prediction are included. SACD outperforms iterative CoT at lower cost and latency. Although SACD uses 26.1\% more tokens and takes 16.3\% longer than iterative Self-Help, it reduces the average bias score by 55.4\% and improves average treatment accuracy by 15.35 percentage points across the three domains.
+
+\textbf{Summary of Revision:}
+We have introduced iterative Self-Help and iterative CoT and expanded the analysis in Section 5.3 to compare average bias scores over five refinement rounds and report inference cost and end-to-end latency.
+
+\vspace*{1\baselineskip}
+\textbf{We hope these responses address your concerns!}
+{
+\bibliographystyle{ACM-Reference-Format}
+\balance
+\bibliography{bibfile}
+}
+
+\end{document}
