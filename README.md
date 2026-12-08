@@ -1,6 +1,6 @@
 # Paper Rebuttal
 
-为走 ACL Rolling Review 的会议论文准备作者回复，为 ACM TOIS 大修准备编辑和审稿人回复信。这个仓库整理了作者在多轮对话中对信息粒度、格式、论证顺序的修改意见，提供中文指南、英文模板和四组案例复盘。
+这个仓库整理了作者在多轮对话中对信息粒度、格式、论证顺序的修改意见。通用指南帮助判断审稿人质疑哪项主张、要给什么证据、哪些事实应当承认。另有面向 ACL Rolling Review 和 ACM TOIS 大修的专用格式、英文模板和四组案例复盘。
 
 **先读[《rebuttal 写作经验总结》](skills/paper-rebuttal/references/rebuttal写作经验总结.md)。** 只想了解作者具体改过什么，可以直接看[历史反馈与改写对照](修改记录/从历史反馈到写作决策.md)。
 
@@ -8,6 +8,7 @@
 
 | 任务 | 指南和可复制底稿 |
 | --- | --- |
+| 处理新意、实验完整度、比较公平性，判断该承认哪些事实以及答到哪里 | [常见审稿质疑如何作答](skills/paper-rebuttal/references/recurring-concerns.md) |
 | 写 ARR 总回复或逐位答复 | [ARR 指南](skills/paper-rebuttal/references/arr.md) · [Overall](skills/paper-rebuttal/assets/arr-overall.md) · [Reviewer response](skills/paper-rebuttal/assets/arr-reviewer.md) |
 | 收到 TOIS 的 major revision 决定 | [TOIS 指南](skills/paper-rebuttal/references/tois.md) · [给编辑、AE 和审稿人的回复模板](skills/paper-rebuttal/assets/tois-response.md) |
 | 整理提问、证据、修订位置 | [原意见与证据底稿](skills/paper-rebuttal/assets/evidence-map.md) |
