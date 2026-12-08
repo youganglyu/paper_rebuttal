@@ -1,0 +1,43 @@
+\section{Task Formulation}
+\label{sec:task_formulation}
+We formulate the task of unifying S\&R within both discriminative and generative paradigms.
+The goal is to integrate users’ historical S\&R interactions into a single model capable of performing both tasks according to user needs.
+In the search setting, the objective is to retrieve documents relevant to a user’s query while leveraging their historical S\&R interactions. 
+In the recommendation setting, the objective is to suggest items based on the user’s historical S\&R interactions.
+Formally, let $\mathcal{U}$ and $\mathcal{I}$ be the sets of users and items. 
+For a user $u \in \mathcal{U}$, the model predicts preference for a candidate item $i_c$ in either a search or recommendation context.
+To achieve this, the model takes as input three types of information for each user $u$:
+\begin{enumerate}
+    \item \textbf{Interaction history} $H_u = \{(i_1, b_1),(i_2, b_2), \cdots,(i_N, b_N)\}$, 
+where $i_n\in\mathcal{I}$ is the $n-$th item in the interaction history, 
+$N$ is the total number of interactions,
+$b_n$ is the type of behavior for $n-$th item, with "src" indicating search and "rec" indicating recommendation.
+    \item \textbf{Candidate item} $i_{c}$, which is the item candidate pool used for evaluating whether the user $u$ will like (i.e., click) this item.
+    \item \textbf{Query} $q$, issued if the current task is search; otherwise, $q$ is empty for recommendation.
+\end{enumerate}
+
+
+\noindent\textbf{Discriminative paradigm.}
+This paradigm encodes inputs via shared encoders and applies task-specific heads. 
+The model minimizes the combined cross-entropy loss for both tasks:
+\begin{equation}
+\label{eqn:task_traditional_loss}
+\mathop{\min}_{\Phi} \{\mathcal{L}_{\Phi} = \mathcal{L}{s}(H_u, i_c, q) + \gamma \mathcal{L}{r}(H_u, i_c) \},
+\end{equation}
+where $\Phi$ denotes model parameters,  $\gamma$ controls the trade-off between S\&R tasks, and
+$\mathcal{L}_s$, $\mathcal{L}_r$ are cross-entropy losses for S\&R.
+
+\noindent\textbf{Generative paradigm.}
+Differently, in the generative paradigm,  we cast both S\&R as conditional text generation.
+The input information is transformed into a unified structured prompt $x$, which is tokenized before being fed into the model for instruction tuning.
+The model generates ``Yes'' or ``No'' to indicate user preference via constrained generation.
+
+The training objective minimizes the negative log-likelihood of the users' preference $y$ conditioned on input $x$ in an auto-regressive manner:
+\begin{equation}
+\label{eqn:task_llm_loss}
+    \mathop{\min}_{\Theta} \{\mathcal{L}_{\Theta}=-\sum_{t=1}^{|y|} \log P_{\Theta}(y_t|y_{<t},x)\}, 
+\end{equation}
+where $\Theta$ denotes model parameters, $x$ and $y$ denote the “Instruction Input” and “Instruction Output” in the self-instruct data for instruction tuning, $y_t$ is the $t$-th token of $y$, and $y_{<t}$ represents all tokens preceding $y_t$.
+
+
+

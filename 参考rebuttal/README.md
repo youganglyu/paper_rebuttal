@@ -3,7 +3,7 @@
 ## 完整参考原件
 
 - **计算机会议 · MACPO。** [ICLR_MACPO_rebuttal.md](ICLR_MACPO_rebuttal.md) 是完整回复，包含整体陈述、逐位审稿人答复和后续讨论。比较信息粒度时，可以先读开头的认可点与行动清单，再读 *Time consumption and performance comparison*，看同一个成本问题如何在分稿中展开。
-- **计算机期刊 · SACD。** 下载 [TOIS_major_rebuttal_SACD.zip 完整原包](TOIS_major_rebuttal_SACD.zip)，或直接打开[回复正文](SACD_回复正文.tex)。正文先概括本轮修订，再回应副编辑和三位审稿人，可对照阅读每条的 *Response* 与 *Summary of Revision*。原包内有 54 个文件，顶层目录沿用模板名称，主入口为 `TOIS25_UnifyGen_MR__Reply_/main.tex`。这里的正文文件直接提取自该入口。
+- **计算机期刊 · SACD。** 直接阅读[回复正文 main.tex](TOIS_major_rebuttal_SACD/main.tex)。正文先概括本轮修订，再回应副编辑和三位审稿人，可对照阅读每条的 *Response* 与 *Summary of Revision*。配套章节、图表、书目和样式均可在[完整 LaTeX 工程](TOIS_major_rebuttal_SACD/)中浏览，也可下载[原始 ZIP](TOIS_major_rebuttal_SACD.zip)。
 
 ## 案例复盘
 

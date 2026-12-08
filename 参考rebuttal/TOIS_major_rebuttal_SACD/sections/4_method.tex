@@ -1,0 +1,178 @@
+\section{Method}
+\label{sec:method}
+
+
+\begin{figure*}
+\setlength{\abovecaptionskip}{0.03cm}
+\setlength{\belowcaptionskip}{-0.2cm}
+\centering
+\includegraphics[width=\textwidth]{images/method.pdf}
+\caption{GenSR structure. Given S\&R history, GenSR first utilizes dual representation learning to obtain CF and semantic history embeddings. The S\&R task unifying module then integrates these dual representations with task-specific prompts into a shared generative model, leveraging contrastive learning for view alignment and instruction tuning to effectively generate task-specific outputs for both search and recommendation.}
+\label{fig:method}
+\end{figure*}
+
+% In the previous section, we demonstrate the superiority of the generative paradigm, attributed to its ability to enhance mutual information. 
+% Building on this foundation, 
+In this section, we introduce GenSR, a novel generative paradigm for unifying search and recommendation (S\&R).
+% , which leverages task-specific prompts to partition the model’s parameter space into subspaces.
+% we propose a generative paradigm called GenSR.
+% , which partitions the model's latent space into subspaces through prompt learning and employs a shared generative model to handle both tasks without relying on any task-specific layers.
+GenSR has two modules:
+1) Dual Representation learning, which independently learns item representations from both the CF view and the semantic view.
+2) S\&R Task Unifying, which utilizes contrastive learning together with instruction tuning to generate task-specific outputs effectively. 
+The overall architecture of GenSR is shown in Figure~\ref{fig:method}.
+
+
+\subsection{\textbf{Dual representation learning}}
+\label{sec:dual-view}
+To derive informative dual representation for each subspace, GenSR first models historical dual-view representation to encompass sufficient information for both S\&R tasks, and then employs soft-filtering strategy to capture use preference from extensive S\&R historical representations.
+
+\subsubsection{\textbf{Dual-view representation}}
+% Why we need Dual-View Optim
+When unifying S\&R tasks, it is crucial to model item representations that encapsulate sufficient information to effectively support both tasks. 
+A key consideration in this process is the distinct focus of S\&R tasks on item representations.
+Specifically, for the \textbf{search} task, item representations rely heavily on semantic matching between queries and items, as users actively search for specific items based on their explicit information needs. 
+In contrast, for the \textbf{recommendation} task, item representations are mainly shaped by CF information derived from historical user interactions~\cite{zhao2023popularity}, as recommendations are passively received by users who often lack explicit information needs. 
+
+This distinction underscores the need to integrate both semantic and CF information to construct comprehensive item representations.
+To tackle this challenge, we propose a dual-view representation method that separately captures semantic and CF information from two views.
+% , enabling an effective approach to modeling item representations.
+
+%\vspace{2pt}
+\noindent\textbf{CF view.}
+To model the CF view for the dual-view representation, we begin by extracting the S\&R history $H_u=\{i_1, i_2, \cdots, i_N\}$ for a given user $u$.
+This history represents all chronologically ordered S\&R interactions, where $N$ denotes the total number of interactions recorded in the user’s history $H_u$.
+
+From this history, we compute the corresponding CF representations $E_u^\text{cf} =\{e_1, e_2, \cdots, e_N\}^T \in \mathbb{R}^{N \times d}$ using a pre-trained CF embedding table $\mathcal{E} \in \mathbb{R}^{|\mathcal{I}| \times d}$.
+Here, each $e_i$ is a $d$-dimensional embedding, $|\mathcal{I}|$ denotes the total number of items in the corpus, and $d$ represents the dimensionality of the CF embeddings.\footnote{The CF embedding table $\mathcal{E}$ is derived from training LightGCN using only the recommendation behaviors in the dataset~\cite{he2020lightgcn}.}
+
+
+To capture the sequential dependencies within the S\&R history, the representations $E_u^\text{cf}$ are further processed using a transformer encoder. 
+The encoder comprises a Multi-Head Self-Attention (MSA) layer and a Feed-Forward Network (FFN). 
+Specifically, the MSA layer takes $E_u^\text{cf}$ as the input, where the query ($Q$), key ($K$), and value ($V$) matrices are all set to $E_u^\text{cf}$. Then the CF representation $C_u \in \mathbb{R}^{N \times d}$ is computed as:
+\begin{equation}
+\label{eqn:cf_transformer}
+    C_u = FFN(MSA(E_u^\text{cf},E_u^\text{cf},E_u^\text{cf})), 
+\end{equation}
+% capturing the CF information derived from the input S\&R history of user $u$.
+
+%\vspace{2pt}
+\noindent\textbf{Semantic view.}
+To model the semantic view for the dual-view representation, we process the user’s S\&R history  $H_u=\{i_1, i_2, \cdots, i_N\}$, which contains all chronologically ordered interactions, where $N$ is the total number of interactions. 
+Semantic representations $E_u^\text{sem} =\{s_1, s_2, \cdots, s_N\}^T \in \mathbb{R}^{N \times d'}$ are derived by tokenizing the textual descriptions of items using a generative model tokenizer. Here, $d'$ is the embedding dimensionality of the generative model, and each $s_i$ is a $d'$-dimensional embedding capturing the item’s semantic information.
+
+To capture the sequential dependencies, the representations $E_u^\text{sem}$ are fed into a transformer encoder.
+The transformer encoder consists of a Multi-head Self-Attention (MSA) layer and a Feed-Forward layer (FFN). 
+Specifically, MSA takes $E_u^\text{sem}$ as the input, where $Q=K=V=E_u^\text{sem}$. 
+Then the semantic representation $S_u \in \mathbb{R}^{N \times d'}$ is computed as: 
+\begin{equation}
+\label{eqn:sem_transformer}
+    S_u = FFN(MSA(E_u^\text{sem},E_u^\text{sem},E_u^\text{sem})).
+\end{equation}
+%where captures the semantic information of input S\&R history.
+
+
+
+\subsubsection{\textbf{S\&R history soft filtering}}
+\label{sec:soft-filter}
+% Why we need to have soft-filtering
+When combining S\&R behaviors together in the user history sequence, it is essential to effectively capture user preferences from an extensive history of S\&R interactions. 
+The fusion of these two tasks introduces a larger volume and greater complexity of user behaviors, making it crucial to extract meaningful patterns from the multi-task interaction history. 
+To address this challenge, we propose a \textit{history soft filtering strategy}, which selectively soft-filters relevant items from the extensive S\&R interaction history based on the user’s specific information needs.
+
+% . This method selectively soft-filters relevant items from the extensive S\&R interaction history based on the user’s specific information needs. % enabling a more focused and effective utilization of user behavior data.
+
+Intuitively, after obtaining the learned CF representation $C_u$ and semantic representation $S_u$ from the dual-view representation, we calculate the importance score of each historically interacted item with respect to the candidate item $i_c$. 
+%We then apply soft-filtering to the history embeddings based on these importance scores to derive the final aggregated embeddings for both the CF and semantic views.
+Specifically, for the CF side, given a user $u$, the CF representation $C_u = \{h_1, h_2, \dots, h_N\}$ contains the encoded CF embeddings of $N$ historically interacted items, where $h_j$ is the encoded CF embedding of the $j$-th item.
+To determine the relevance of each $h_j$ to the candidate item $i_c$ with CF embedding $e_{i_c}$, we compute the importance score $\alpha_j$ using a multi-head cross-attention (MCA) module:
+\begin{equation}
+\label{eqn:importance-score}
+\alpha_j = \exp\left(\text{MCA}(e_{i_c}, h_j)\right) / \sum_{k=1}^N \exp\left(\text{MCA}(e_{i_c}, h_k)\right),
+\end{equation}
+where $\alpha_j$ is the importance score for the $j$-th historical item, 
+and $\text{MCA}(e_{i_c}, h_j)$ represents the attention score between the candidate item’s CF embedding  $e_{i_c}$ and the $j$-th item CF embedding $h_j$.  
+Through the MCA module, the candidate item \(e_{i_c}\) dynamically queries and weights the most relevant historical item embeddings \(h_j\), providing importance signals for subsequent soft filtering.
+
+We then apply soft-filtering to the S\&R interaction history using the calculated importance scores $\alpha_j$:
+\begin{equation}
+\label{eqn:soft-filter}
+C_u^{\text{filter}} = \sum_{j=1}^N \alpha_j \cdot W_V h_j,
+\end{equation}
+where $W_V$ is a learned projection matrix 
+% for the values 
+associated with $C_u$, and $h_j$ is the $j$-th optimized CF embedding from $C_u$.
+
+Similarly, we perform the same soft-filtering for the semantic side, obtaining $S_u^{\text{filter}}$. By learning both the filtered CF and semantic representations of historical S\&R interactions, we obtain relevant dual representation that supports both S\&R tasks.
+
+\subsection{\textbf{S\&R task unifying}}
+\label{sec:framework}
+After preparing the dual representation, GenSR integrates these learned representation with task-specific prompts, which are then fed into a shared generative model to unify S\&R tasks.
+
+\subsubsection{\textbf{Training}}
+\label{sec:training}
+We use instruction tuning to train the generative model for performing S\&R tasks, enabling the parameter space to naturally partition into subspaces optimized for different tasks.
+Specifically, after obtaining $C_u$ and $S_u$ from the dual representation learning, we construct a task-specfic prompt that incorporates these representations, along with the query $q$ (for search tasks only), the candidate item’s CF embeddings $e_{i_c}$ and semantic embeddings $s_{i_c}$.
+Formally, we use generative model tokenizer to tokenize the textual content of the prompt, which contains textual instructions and the query (if applicable). 
+The result of the tokenization is represented as:
+$P_t = [p_{1}^t, \langle PH1 \rangle, p_{2}^t, \langle PH2 \rangle, p_{3}^t, \langle PH3 \rangle, p_{4}^t, \langle PH4 \rangle, p_{5}^t]$,
+where task $t \in \{S,R\}$, $p_{k}^t$ denotes $k$-th segments of prompt text tokens for task $t$, and $\langle PH \rangle$ represents placeholders that will be replaced with other feature embeddings later.\footnote{The five segments of prompt text tokens ($p_{1}^t$ to $p_{5}^t$) are used because, in our setting, we only have four feature embeddings to insert into the prompt. Therefore, the prompt is divided into five segments to interleave the embeddings properly.}
+We then encode the prompt into a sequence of embeddings and replace the placeholders with learned representation and candidate item embeddings for each task:
+\begin{equation}
+\label{eqn:emb}
+E_t = [e_{{1}}^t, C_u, e_{{2}}^t, S_u, e_{{3}}^t, e_{i_c}, e_{{4}}^t, s_{i_c}, e_{{5}}^t], \quad \text{where} \quad t \in \{S, R\}.
+\end{equation}
+Here, $e_{k}^t \in \mathbb{R}^{1 \times d_2}$ represents the embedding for token $p_1^k$, obtained via the embedding lookup in the generative model.
+The final tokenized embedding $E_t$ is fed into the generative model as input for instruction tuning. 
+This approach allows the model to adaptively leverage both CF and semantic information, while employing task-specific prompts to partition the model’s parameter space into subspaces for optimizing different tasks.
+% addressing the distinct requirements of the two tasks.
+
+
+
+
+
+\subsubsection{\textbf{Contrastive learning between CF and Semantic views}}
+\label{sec:contrastive-learning}
+Since we design dual representation learning from the CF and semantic views, it is important to notice that these perspectives provide complementary insights into user preferences.
+Aligning these two views enables the model to integrate their respective strengths, resulting in comprehensive and robust user representations that enhance generalization across diverse S\&R tasks.
+
+To effectively align user representations from both the CF and semantic views, we employ contrastive learning.
+This approach encourages the CF and semantic representations of the same user $u$ to be closer in the embedding space, while ensuring that the CF or semantic representations of different users $u'$ (within the same batch) are pushed further apart. 
+% By enforcing this alignment, the model learns to integrate complementary information from the CF and semantic perspectives, enhancing its ability to handle subsequent S\&R tasks.
+
+Specifically, for a given user $u$, with CF representation $C_u$ and semantic representation $S_u$ obtained from dual-view representation, the goal is twofold:
+1) Minimize the distance between $C_u$ and $S_u$ (positive pair), ensuring that the CF and semantic embeddings of the same user are closely aligned, effectively transferring complementary information between views.
+2) Maximize the distance between $C_u$ (or $S_u$) and the representations $C_{u'}$  or $S_{u{\prime}}$ of other users $u'$  in the batch (negative pairs).
+This enforces distinctiveness between users, preventing overlapping embeddings that could reduce model performance in S\&R tasks. 
+The contrastive loss for this alignment is calculated as follows:
+\begin{equation}
+\label{eqn:cl}
+\scalebox{0.88}{%
+$\mathcal{L}_c = -\frac{1}{|B|} \sum\limits_{u \in B} \log \frac{\exp(\text{sim}(C_u, S_u) / \tau)}{\sum_{u^\prime \in B} \exp(\text{sim}(C_u, S_{u^\prime}) / \tau) + \sum_{u^\prime \in B} \exp(\text{sim}(S_u, C_{u^\prime}) / \tau)}$%
+},
+\end{equation}
+where $C_u$ and $S_u$ denote the CF and semantic embeddings for the same user $u$, while $u'$ refers to other users in the batch $B$. The function $\text{sim}(\cdot, \cdot)$ is implemented as cosine similarity, measuring the similarity between two embeddings. 
+$\tau$ is a temperature factor that adjusts the sharpness of the similarity distribution, controlling how much emphasis is placed on high-similarity pairs.
+
+%The CF view captures patterns from users’ historical interactions, effectively modeling implicit preferences based on collaborative signals.
+%In contrast, the semantic view leverages contextual or content-based attributes of items, enabling generalization to unseen or cold-start items. 
+
+
+\subsubsection{\textbf{Loss function}}
+\label{sec:loss}
+The overall loss function for the GenSR model consists of two components: 
+1) a task-specific generation loss for S\&R, $\mathcal{L}_{\text{S\&R}}$, and 
+2) a contrastive learning loss, $\mathcal{L}_c$, which aligns the CF and semantic representations.
+The combined loss is:
+\begin{equation}
+\label{eqn:loss}
+\mathcal{L} = \mathcal{L}_{\text{S\&R}} + \beta \mathcal{L}_c, \text{where}
+\end{equation}
+\begin{equation}
+\label{eq:l4}
+\mathcal{L}_{\text{S\&R}} =-\sum_{t=1}^{|y|} \log P_{\Theta}(y_t|y_{<t},E)\}, 
+\end{equation}
+where $\beta$ is the loss balance factor that controls the weight of the contrastive loss relative to the S\&R task loss, and $|y|$ is the length of the target sequence, $y_t$ is the token at position $t$ in the target sequence, and $y_{<t}$ represents all tokens preceding $t$. 
+The conditional probability $P_{\Theta}(y_t \mid y_{<t}, E)$ is computed by the generative model, parameterized by overall model parameters $\Theta$, given the input tokenized embedding $E$. 
+Intuitively, generation loss $\mathcal{L}_{\text{S\&R}}$ encourages the model to maximize the likelihood of generating the correct output sequence for S\&R.
+% Contrastive Learning loss $\mathcal{L}_c$

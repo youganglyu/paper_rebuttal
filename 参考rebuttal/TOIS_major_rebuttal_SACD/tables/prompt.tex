@@ -1,0 +1,23 @@
+% 示例框
+\vspace{0.5cm} % 增加上下间距
+
+\begin{mdframed}[linewidth=0.5pt, roundcorner=5pt, backgroundcolor=gray!10]
+\label{tab:prompt}
+\begin{enumerate}[leftmargin=*]
+\item
+\textbf{Search Prompt template.} \\
+\# \textbf{Question:} A user has given high ratings to the following books: \texttt{<ItemCFList>}. The semantic features of these books are \texttt{<ItemSemanticList>}. 
+Using all available information, make a prediction about whether the user would enjoy the book \texttt{<TargetItemCF>} with the semantic feature \texttt{<TargetItemSemantic>} based on the query \texttt{<Query>}? 
+Answer with \texttt{"Yes"} or \texttt{"No"}. \# \textbf{Answer:}
+
+\vspace{1em} % 段落间距
+
+\item
+\textbf{Recommendation Prompt template.} \\
+\# \textbf{Question:} A user has given high ratings to the following books: \texttt{<ItemCFList>}. The semantic features of these books are \texttt{<ItemSemanticList>}.
+Using all available information, make a prediction about whether the user would enjoy the book \texttt{<TargetItemCF>} with the semantic feature \texttt{<TargetItemSemantic>}? 
+Answer with \texttt{"Yes"} or \texttt{"No"}. \# \textbf{Answer:}
+\end{enumerate}
+\end{mdframed}
+
+\vspace{0.5cm} % 增加上下间距
