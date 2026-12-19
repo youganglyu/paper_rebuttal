@@ -1,18 +1,18 @@
 # Rebuttal 写作经验总结
 
-> 来自 DeepShop 的多轮改稿，涵盖 3 位审稿人的 14 个问题。结构与篇幅参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)，论证方式参考 Mind2Web 2 和 DeepResearch Bench。
+> 最初整理自 [DeepShop](参考rebuttal/EMNLP26_DeepShop_rebuttal.md) 的多轮改稿，涵盖 3 位审稿人的 14 个问题。后续补充了逐题修改与跨稿核对的经验。结构与篇幅参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)，论证方式参考 Mind2Web 2 和 DeepResearch Bench。
 
 ---
 
 ## 一、总体流程(按顺序执行)
 
 1. **备料。** 核对回复框、字数、匿名和补实验要求。把原评拆成认可点和质疑，备好投稿版、逐题日志、数据构造记录和两三份同领域回复。
-2. **逐条起草。** 底稿每行记一个子问，写下原话、回答、证据和缺口。合并重复的 Weakness 和 Question，保留各自独有的质疑。
-3. **风格对齐。** 先写逐位回复，再提炼 Overall。对照样稿统一标题、段落长度和语气。
-4. **可读性改写。** 把答案或实际动作提到首句，拆长句，把数字移到对应的方法旁边。
-5. **冗余审计。** 用第五节的四个问题逐句检查。先删背景和重复解释，留关键对照。
-6. **模拟审稿人检验。** 让没参与起草的人只看原评和回复，找出没答到的子问和最可能的下一轮追问。
-7. **交叉检查。** 按第六节核对分稿、总回复和论文。
+2. **确定改稿顺序。** 逐位概括审稿人认可什么、最在意什么、哪项证据可能改变判断。优先处理影响主结论或多位审稿人的问题。交稿时仍按原评顺序排列。
+3. **逐人逐题修改。** 先看这一位的整份回复，再从开头和 Q1 开始。合并重复的 Weakness 和 Question，保留各自独有的子问。每个子问记下原话、回答、证据和缺口。
+4. **逐段讨论。** 初审时并列「审稿原问、当前回复、修改建议」。局部润色时列出「原句、建议改句、修改理由」。与作者逐题确认时，只落实已确定的改动。
+5. **逐份复核。** 每改完一位审稿人的回复，用第五节删冗余，再按第七节从审稿人视角通读。原先的顾虑解决了吗？哪句话可能引出新的追问？最后统一题号、标题和引用。
+6. **最后写 Overall。** 从已核实的分稿提炼贡献和补充工作。依次检查开头、审稿人认可的优势、回应关切的行动和结尾。
+7. **交叉检查。** 按第六节把同一个问题在各分稿、Overall、论文和实验记录中的说法放在一起核对。
 8. **格式输出。** 维护一份 Markdown 主稿。改完就重新导出需要的 Word 或 PDF。在线提交前检查实际粘贴后的字数、公式、表格和截断情况。
 
 ---
@@ -24,7 +24,7 @@
 有独立总回复框时再写，篇幅以本轮要求为准。共用一个框时，一句致谢后按人、按题回复。
 
 ```markdown
-**Overall response**
+**Overall response:**
 
 We sincerely thank all reviewers for their insightful comments.
 
@@ -39,14 +39,31 @@ We sincerely thank all reviewers for their insightful comments.
 
 - We clarified [setting] to explain [point].
 - We reanalyzed [existing results] to check [concern].
-- We compared [method] with [control] to test [explanation].
+- We compared [method] with [control] and found [main result under the tested conditions].
 
 Next, we address each reviewer’s specific concerns in detail.
 ```
 
 - **贡献写三句。** 问题、做法、发现。基准论文点出能区分哪些能力、还存在哪些困难。
 - **认可点逐条署名。** 全体明确肯定同一点才署 *All Reviewers*。没有明确认可点就省略这段。
-- **行动写明目的。** 覆盖多位审稿人的共同关切。细节留给分稿，影响主结论的更正写进总回复。
+- **行动写明目的。** 优先写多位审稿人的共同关切。决定主结论的对照要交代结果，其余细节留给分稿。影响主结论的更正写进总回复。
+- **区分原发现和新增验证。** 如果原实验发现准确率提高、成本下降，而新增模型只验证了成本下降，跨模型结论就只写成本。准确率提升限定在原实验中。
+
+### 每位审稿人的开头
+
+从原评的 Strengths 中选一两点具体致谢，随后引出逐题回复。没有明确认可点时，直接感谢对方提出的具体问题。需要保留原问时，可按下列格式排版。
+
+```markdown
+**Reviewer [ID]**
+
+● **Q1**: [Original question]
+
+● **Q2**: [Original question]
+
+**Response:**
+
+Thank you for recognizing [specific strength]. We respond as follows:
+```
 
 ### 单个 question 的回复
 
@@ -74,7 +91,7 @@ We will add [specific change] to Section [X] of the revised paper.
 **先承认事实的三种情况**
 
 - **确有遗漏。** 原来只测了子集，就交代规模和选法。已补全量时直接报排名是否改变。没补齐时，把比较限定在共同子集。
-- **设计有取舍。** 网页会变。复核历史结果靠运行时保存的截图和操作记录，维护任务还要定期复测、替换失效任务。
+- **设计有取舍。** 先解释现有设计能验证什么，再说明适用范围。单说 “This is a deliberate trade-off.” 容易引来追问。以网页变化为例，保存的截图和操作记录可供复核历史结果，任务今天能否完成仍需复测。
 - **事实成立，推论有待验证。** “评分筛选最常见”可以承认。“生成器总加同一种筛选”要看具体类型占比和完整分布。
 
 **可以直接回答的三种情况**
@@ -95,7 +112,7 @@ We will add [specific change] to Section [X] of the revised paper.
 ### 3. 让步与篇幅的分配
 
 - 按质疑对结论的影响分配篇幅。决定归因的消融值得一张表，参数值通常只需一句。评分高低不改变事实。
-- 优先解决影响最大的两三条，交稿时按原评排序。第二轮只答新增的限定条件。
+- 区分直接影响主结论的缺口和有价值的扩展。前者要给证据或修正结论，后者说明当前范围和后续计划即可。第二轮只答新增的限定条件。
 
 ### 4. 信息控制
 
@@ -126,6 +143,7 @@ We will add [specific change] to Section [X] of the revised paper.
 | 自动评判是否可信？ | 给抽样规则、独立参照、分歧处理和同批样本的验证结果。 |
 | 多花的计算值得吗？ | 在同一批任务上并列每题开销和效果。相同轮数上限不保证实际 token 用量相同。 |
 | 两组降幅是否不同？ | 直接估计两组变化量之差及其区间。仅凭一组显著、另一组不显著，无法判断组间差异。 |
+| 加入 A 后得分下降，能否说明 B 的贡献变小？ | 比较 B 在有 A 和无 A 时的两次增益，即得分差 S(A+B) − S(A) 与 S(B) − S(∅)。只比较 S(A+B) 与 S(B)，测到的是加入 A 的影响。 |
 
 ### 3. 数字与实体的对应规则
 
@@ -139,8 +157,11 @@ We will add [specific change] to Section [X] of the revised paper.
 
 ## 五、写作风格清单(MACPO 对齐)
 
+**把参考稿和拟稿中功能相同的段落并列。** 格式看标题、分段和加粗，信息粒度看每句话回答什么、保留哪些证据，篇幅按相同范围统计词数。多写的一句解决了什么疑问？少写的一句是否丢掉关键条件？
+
+- [ ] **优先做局部修改。** 比较对象不清，先改表头。结论写得过宽，先改结论句。压缩篇幅先删复述，保留能让审稿人核对关键对照的图表和方法细节。
 - [ ] **首句给答案或动作。** 已对齐预算时，把 “We address this concern from three perspectives.” 换成 “We compared both methods under the same token budget.”
-- [ ] **小标题用主题短语。** 例如 *Statistical significance* 或 *Task selection*。把结论留给正文。
+- [ ] **小标题点出具体质疑。** 例如把 *Additional experiments* 改为 *Stability across random seeds*。把结论留给正文。
 - [ ] **每小节最多加粗一句关键判断。** 加粗“结果＋含义”，别只加粗孤立的分数。只扫加粗部分，也能看懂主要结论。
 - [ ] **短句、常用词。** 能写 *randomness* 就少用 *stochasticity*。长插入语拆成两句，少用破折号和 *Notably / Moreover*。
 - [ ] **致谢具体。** 同一段只说一次 *We agree*。纯澄清可以直接从事实写起。
@@ -161,7 +182,10 @@ We will add [specific change] to Section [X] of the revised paper.
 
 ## 六、跨文件一致性检查(提交前必做)
 
-- [ ] **数字。** 对齐数据版本、方法、分母、检验单位和差值方向。表格里的每个数字都能找到出处。
+**文字润色和数据更正分开处理。** 只润色时保留原数字。发现冲突，单列涉及位置、稿件值、原始记录及对结论的影响。优先核对方向或显著性发生变化的结果。核清前暂缓相关判断，核清后同步更正表格、正文和总结。
+
+- [ ] **数字。** 先比对各稿，再回查实验记录，避免多份回复共用同一张旧表。核对版本、样本、分母和检验单位。差值方向相反时，区间 [a, b] 应对应 [−b, −a]。
+- [ ] **实验条件。** 区分单次结果与多次平均、单个方法与多方法平均、全量与子集、用已有输出重算指标与重新运行模型。写 “only” 或 “held fixed” 前，核对输入、提示、评分规则和失败样本处理。
 - [ ] **承诺。** 同一项修改在各份回复中的范围、章节和完成状态一致。
 - [ ] **措辞。** 同一事实改了一处，检索所有引用位置。各份回复按原问取舍，保留必要条件。
 - [ ] **结论。** 新结果若出现持平、反向或排名变化，检查 Overall、摘要、引言、表注和结论是否仍成立。
@@ -172,7 +196,7 @@ We will add [specific change] to Section [X] of the revised paper.
 
 ## 七、模拟审稿人检验(强烈推荐)
 
-让没参与起草的人只看“原评＋拟提交的回复”。在投稿规则和保密要求允许时，也可以用下面的提示做独立复核。
+让没参与起草的人只看“原评＋拟提交的回复”。先判断哪些顾虑仍可能影响评分，再列值得改的原句。已经答清且证据充分的段落，明确标为保留。在投稿规则和保密要求允许时，也可以用下面的提示做独立复核。
 
 ```text
 请以提出这条意见的审稿人身份，逐个子问给出以下判断。
