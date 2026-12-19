@@ -1,6 +1,6 @@
 # Rebuttal 写作经验总结
 
-> 最初整理自 [DeepShop](参考rebuttal/EMNLP26_DeepShop_rebuttal.md) 的多轮改稿，涵盖 3 位审稿人的 14 个问题。后续补充了逐题修改与跨稿核对的经验。结构与篇幅参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)，论证方式参考 Mind2Web 2 和 DeepResearch Bench。
+> 最初整理自 一次会议 rebuttal 的多轮改稿，涵盖 3 位审稿人的 14 个问题。后续补充了逐题修改与跨稿核对的经验。结构与篇幅参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)，论证方式参考 Mind2Web 2 和 DeepResearch Bench。
 
 ---
 

@@ -2,7 +2,7 @@
 
 **[阅读《Rebuttal 写作经验总结》](rebuttal写作经验总结.md)**
 
-从 DeepShop 的回复经验出发，把会议 rebuttal 的写法、模板和检查清单整理在一份 Markdown 里。
+这份指南汇总了会议 rebuttal 的写法、模板和检查清单。
 
 | 写作阶段 | 直接跳到 |
 | --- | --- |
@@ -14,7 +14,6 @@
 ## 参考 Rebuttal
 
 - [ICLR · MACPO](参考rebuttal/ICLR_MACPO_rebuttal.md) 展示如何组织总回复、逐位答复和第二轮追问。
-- [EMNLP · DeepShop](参考rebuttal/EMNLP26_DeepShop_rebuttal.md) 展示如何从 3 位审稿人的 14 个问题中提炼共同关切，逐条回应任务真实性、对照公平性和评测可靠性。
 - [TOIS · SACD](参考rebuttal/TOIS_major_rebuttal_SACD/) 收录期刊返修的完整 LaTeX 工程。[回复信正文](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex)展示修订概况、编辑答复和逐项修改定位。
 
 > SACD 的[部分新增实验](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex#L209-L339)、[答案切换率](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex#L389-L428)和[部分成本数据](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex#L447-L490)使用模拟值，仅供参考写法。
