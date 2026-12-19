@@ -1,6 +1,8 @@
 # Rebuttal 写作经验总结
 
-> 最初整理自 一次会议 rebuttal 的多轮改稿，涵盖 3 位审稿人的 14 个问题。后续补充了逐题修改与跨稿核对的经验。结构与篇幅参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)，论证方式参考 Mind2Web 2 和 DeepResearch Bench。
+> **起草和修改 rebuttal 时，信息粒度、格式和写作逻辑都优先参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)。** Mind2Web 2 和 DeepResearch Bench 仅作补充。具体格式和篇幅以本轮投稿要求为准。
+
+本指南最初整理自一次会议 rebuttal 的多轮改稿，涵盖 3 位审稿人的 14 个问题。后续补充了逐题修改与跨稿核对的经验。
 
 ---
 
@@ -157,7 +159,13 @@ We will add [specific change] to Section [X] of the revised paper.
 
 ## 五、写作风格清单(MACPO 对齐)
 
-**把参考稿和拟稿中功能相同的段落并列。** 格式看标题、分段和加粗，信息粒度看每句话回答什么、保留哪些证据，篇幅按相同范围统计词数。多写的一句解决了什么疑问？少写的一句是否丢掉关键条件？
+**把拟稿与 MACPO 中回答同类问题的段落并列，逐项核对。**
+
+- **信息粒度。** 根据审稿人的问题决定详略。[Reviewer 2 的两条回复](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md?plain=1#L92-L115)中，Q1 交代了新增评测的任务、评分方式和检查点选择标准，并列出对照结果。Q2 只用一句话说明迭代时冻结了哪些模型、为什么冻结。
+- **格式。** 参考 [Reviewer 1 的回复](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md?plain=1#L23-L57)，先列原问，再用加粗的编号小标题逐题对应。同一题涉及多项比较时，用小标题分开，表格紧跟对应的说明。
+- **写作逻辑。** 总回复概括审稿人认可的贡献和作者采取的行动。逐题回复时，先找出审稿人质疑的环节，再给出能直接回应质疑的证据。[Reviewer 3 的 Q1](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md?plain=1#L119-L145) 质疑用困惑度筛选样本的依据。作者先引用相关研究，说明原有实验只提供了间接证据，再用随机采样替代困惑度筛选，直接检验筛选是否有效。
+
+比较篇幅时，按相同范围统计词数。多写的一句解决了什么疑问？少写的一句是否丢掉关键条件？
 
 - [ ] **优先做局部修改。** 比较对象不清，先改表头。结论写得过宽，先改结论句。压缩篇幅先删复述，保留能让审稿人核对关键对照的图表和方法细节。
 - [ ] **首句给答案或动作。** 已对齐预算时，把 “We address this concern from three perspectives.” 换成 “We compared both methods under the same token budget.”
