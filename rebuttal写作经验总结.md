@@ -1,6 +1,6 @@
 # Rebuttal 写作经验总结
 
-> **起草和修改 rebuttal 时，信息粒度、格式和写作逻辑都优先参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)。** Mind2Web 2 和 DeepResearch Bench 仅作补充。具体格式和篇幅以本轮投稿要求为准。
+> **起草和修改 rebuttal 时，信息粒度、格式和写作逻辑都优先参考 [ICLR MACPO](https://github.com/youganglyu/paper_rebuttal/blob/main/参考rebuttal/ICLR_MACPO_rebuttal.md)。** 具体格式和篇幅以本轮投稿要求为准。
 
 本指南最初整理自一次会议 rebuttal 的多轮改稿，涵盖 3 位审稿人的 14 个问题。后续补充了逐题修改与跨稿核对的经验。
 
