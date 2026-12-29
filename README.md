@@ -14,6 +14,3 @@
 ## 参考 Rebuttal
 
 - [ICLR · MACPO](参考rebuttal/ICLR_MACPO_rebuttal.md) 展示如何组织总回复、逐位答复和第二轮追问。
-- [TOIS · SACD](参考rebuttal/TOIS_major_rebuttal_SACD/) 收录期刊返修的完整 LaTeX 工程。[回复信正文](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex)展示修订概况、编辑答复和逐项修改定位。
-
-> SACD 的[部分新增实验](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex#L209-L339)、[答案切换率](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex#L389-L428)和[部分成本数据](参考rebuttal/TOIS_major_rebuttal_SACD/main.tex#L447-L490)使用模拟值，仅供参考写法。
