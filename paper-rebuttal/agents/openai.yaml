@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Rebuttal · 论文审稿回复"
+  short_description: "梳理审稿意见，逐题起草和精修回复，核对证据、修改位置与跨稿一致性"
+  default_prompt: "请用 $paper-rebuttal 逐位核对审稿原问和回复，找出漏答的子问、证据缺口和最值得修改的句子。"
